@@ -7,7 +7,6 @@ const MapaLeaflet = lazy(() => import('./mapLeaflet'));
 export default function Mapa(props: MapaProps) {
   const [noNavegador, setNoNavegador] = useState(false);
 
-  // useEffect não roda na renderização do servidor
   useEffect(() => setNoNavegador(true), []);
 
   if (!noNavegador) return <ActivityIndicator />;
@@ -15,7 +14,7 @@ export default function Mapa(props: MapaProps) {
   return (
     <Suspense fallback={<ActivityIndicator />}>
       <MapaLeaflet {...props} />
-      <Text  style={{ fontSize: 11, padding: 4 }} onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}>© OpenStreetMap contributors</Text>
+      <Text style={{ fontSize: 11, padding: 4 }} onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}>© OpenStreetMap contributors</Text>
     </Suspense>
   );
 }

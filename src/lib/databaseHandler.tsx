@@ -285,13 +285,7 @@ export async function banirUsuario(userId: string) {
 }
 
 // eventos
-export async function createEvent(
-  descricao: string,
-  grupoId: number,
-  usuariocriadorid: string,
-  dataHora: string,
-  localid: number,
-) {
+export async function createEvent(descricao: string, grupoId: number, usuariocriadorid: string, dataHora: string, localid: number) {
   const { data, error } = await supabase
     .from("eventos")
     .insert({
@@ -435,13 +429,13 @@ export async function getAllInterests() {
   return { data };
 }
 
-export async function getInterestsWithName(name: string){
-  const {data, error} = await supabase.from("interesses").select("*").ilike("nome", `%${name}%`)
-  .limit(20);
-  if (error){
+export async function getInterestsWithName(name: string) {
+  const { data, error } = await supabase.from("interesses").select("*").ilike("nome", `%${name}%`)
+    .limit(20);
+  if (error) {
     return { success: false, error }
   }
-  return {data}
+  return { data }
 }
 
 export async function getGroupInterests(groupId: number) {
@@ -495,6 +489,15 @@ export async function addInterestsToGroup(
     }
   }
   return { success: true };
+}
+
+export async function createInterest(nome: string, quiet: number, loneliness: number) {
+  const { data, error } = await supabase.from("interesses").insert({ nome: nome, pos_x: quiet, pos_y: loneliness }).select().single();
+  if (error) {
+    console.log(error.cause)
+    return { success: false, error }
+  }
+  return { success: true }
 }
 
 // amizades
@@ -565,10 +568,10 @@ export async function getLocal(localId: number) {
   return { data };
 }
 
-export async function criarLocal(nome: string, descricao: string, lat?:number, long?:number) {
+export async function criarLocal(nome: string, descricao: string, lat?: number, long?: number) {
   const { data, error } = await supabase
     .from("locais")
-    .insert({ nome: nome, descricao: descricao, lat:lat, long:long })
+    .insert({ nome: nome, descricao: descricao, lat: lat, long: long })
     .select()
     .single();
   if (error) {

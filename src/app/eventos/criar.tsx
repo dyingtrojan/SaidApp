@@ -113,151 +113,151 @@ export default function CriarEvento() {
 
 
   return (
-    <SafeAreaView style={{flex: 1}}>
-      <View style={{flex: 1, padding: 1}}>
-          <View style={HeaderStyles.header}>
-            <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/grupos"}>
-              ← Voltar
-            </Link>
-            <Text>{"\n"}</Text>
-            <Text style={styles.title}>Criação de evento</Text>
-          </View>
-          <View style={{width: "100%", height: "25%"}}>
-                {erro ? <Text>{erro}</Text>
-                  : coords ? <Mapa coords={coords} aoSelecionar={selecionarPonto} />
-                  : <ActivityIndicator style={{ flex: 1 }} />}
-          </View>
-
-          {buscando && <ActivityIndicator />}
-          {nomesPOI.map((n) => (
-            <Pressable
-              key={n}
-              onPress={() => {
-                setNovoLocalNome(n);
-                setMostrarNovoLocal(true);
-              }}
-            >
-              <Text style={{ padding: 10 }}>📍 {n}</Text>
-            </Pressable>
-          ))}
+    <SafeAreaView style={{ flex: 1 }}>
+      <View style={{ flex: 1, padding: 1 }}>
+        <View style={HeaderStyles.header}>
+          <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/eventos"}>
+            ← Voltar
+          </Link>
           <Text>{"\n"}</Text>
-          <ScrollView contentContainerStyle={ContainerStyles.formContainer}>
-            <Text>Descrição do evento</Text>
-            <TextInput
-              value={descricao}
-              onChangeText={setDescricao}
-              style={styles.multilineInput}
-              multiline
-              numberOfLines={4}
-              maxLength={200}
-            ></TextInput>
-            <Text>{"\n"}</Text>
-            <Text>Grupo do evento</Text>
-            <GroupDropDown
-              key="dropdown-grupo"
-              open={open as any}
-              value={value}
-              items={itemsGrupos as any}
-              setOpen={setOpen}
-              setValue={setValue}
-              setItems={setGruposItems as any}
-            />
-            <Text>{"\n"}</Text>
-            <Text>Local do evento</Text>
-            <Text>{"\n"}</Text>
-            <Button
-              text={
-                mostrarNovoLocal ? "Cancelar novo local" : "+ Cadastrar novo local"
-              }
-              onClick={() => setMostrarNovoLocal(!mostrarNovoLocal)}
-            />
-            
-            {mostrarNovoLocal && (
-              <View style={{ width: "100%", marginTop: 10 }}>
-                <Text>Nome do novo local</Text>
-                <TextInput
-                  value={novoLocalNome}
-                  onChangeText={setNovoLocalNome}
-                  style={styles.input}
-                />
-                <Text>{"\n"}</Text>
-                <Text>Descrição</Text>
-                <TextInput
-                  value={novoLocalDescricao}
-                  onChangeText={setNovoLocalDescricao}
-                  style={styles.multilineInput}
-                  multiline
-                  numberOfLines={3}
-                  maxLength={200}
-                />
-                <Text>{"\n"}</Text>
-              </View>
-            )}
+          <Text style={styles.title}>Criação de evento</Text>
+        </View>
+        <View style={{ width: "100%", height: "25%" }}>
+          {erro ? <Text>{erro}</Text>
+            : coords ? <Mapa coords={coords} aoSelecionar={selecionarPonto} />
+              : <ActivityIndicator style={{ flex: 1 }} />}
+        </View>
 
-            <View>
+        {buscando && <ActivityIndicator />}
+        {nomesPOI.map((n) => (
+          <Pressable
+            key={n}
+            onPress={() => {
+              setNovoLocalNome(n);
+              setMostrarNovoLocal(true);
+            }}
+          >
+            <Text style={{ padding: 10 }}>📍 {n}</Text>
+          </Pressable>
+        ))}
+        <Text>{"\n"}</Text>
+        <ScrollView contentContainerStyle={ContainerStyles.formContainer}>
+          <Text>Descrição do evento</Text>
+          <TextInput
+            value={descricao}
+            onChangeText={setDescricao}
+            style={styles.multilineInput}
+            multiline
+            numberOfLines={4}
+            maxLength={200}
+          ></TextInput>
+          <Text>{"\n"}</Text>
+          <Text>Grupo do evento</Text>
+          <GroupDropDown
+            key="dropdown-grupo"
+            open={open as any}
+            value={value}
+            items={itemsGrupos as any}
+            setOpen={setOpen}
+            setValue={setValue}
+            setItems={setGruposItems as any}
+          />
+          <Text>{"\n"}</Text>
+          <Text>Local do evento</Text>
+          <Text>{"\n"}</Text>
+          <Button
+            text={
+              mostrarNovoLocal ? "Cancelar novo local" : "+ Cadastrar novo local"
+            }
+            onClick={() => setMostrarNovoLocal(!mostrarNovoLocal)}
+          />
+
+          {mostrarNovoLocal && (
+            <View style={{ width: "100%", marginTop: 10 }}>
+              <Text>Nome do novo local</Text>
+              <TextInput
+                value={novoLocalNome}
+                onChangeText={setNovoLocalNome}
+                style={styles.input}
+              />
               <Text>{"\n"}</Text>
-              <Text>Data e hora</Text>
-              {Platform.OS === "web" ? (
-                <input
-                  type="datetime-local"
-                  onChange={(e) => setDataHora(new Date(e.target.value))}
-                  style={{
-                    height: 40,
-                    width: 200,
-                    borderRadius: 10,
-                    border: "1px solid #000",
-                  }}
+              <Text>Descrição</Text>
+              <TextInput
+                value={novoLocalDescricao}
+                onChangeText={setNovoLocalDescricao}
+                style={styles.multilineInput}
+                multiline
+                numberOfLines={3}
+                maxLength={200}
+              />
+              <Text>{"\n"}</Text>
+            </View>
+          )}
+
+          <View>
+            <Text>{"\n"}</Text>
+            <Text>Data e hora</Text>
+            {Platform.OS === "web" ? (
+              <input
+                type="datetime-local"
+                onChange={(e) => setDataHora(new Date(e.target.value))}
+                style={{
+                  height: 40,
+                  width: 200,
+                  borderRadius: 10,
+                  border: "1px solid #000",
+                }}
+              />
+            ) : (
+              <>
+                <Button
+                  text={dataHora.toLocaleDateString()}
+                  onClick={() => setShowPicker(true)}
                 />
-              ) : (
-                <>
-                  <Button
-                    text={dataHora.toLocaleDateString()}
-                    onClick={() => setShowPicker(true)}
-                  />
-                  {showPicker && (
-                    <View>
-                      <DateTimePicker
-                        value={dataHora || new Date()}
-                        mode="date"
-                        display={Platform.OS === "ios" ? "spinner" : "default"}
-                        onValueChange={(event, selectedDate) => {
-                          setShowPicker(false);
-                          if (selectedDate) setDataHora(selectedDate);
-                          setShowPicker2(true);
-                        }}
-                        onDismiss={() => setOpen(false)}
-                      />
-                    </View>
-                  )}
-                  <Button
-                    text={dataHora.toLocaleTimeString()}
-                    onClick={() => setShowPicker2(true)}
-                  />
-                  {showPicker2 && (
+                {showPicker && (
+                  <View>
                     <DateTimePicker
                       value={dataHora || new Date()}
-                      mode="time"
+                      mode="date"
                       display={Platform.OS === "ios" ? "spinner" : "default"}
                       onValueChange={(event, selectedDate) => {
                         setShowPicker(false);
                         if (selectedDate) setDataHora(selectedDate);
-                        setShowPicker2(false);
+                        setShowPicker2(true);
                       }}
                       onDismiss={() => setOpen(false)}
                     />
-                  )}
-                </>
-              )}
-            </View>
-            <Text>{"\n"}</Text>
-            <Button
-              text="Criar evento"
-              onClick={() => {
-                CreateEvent(descricao, value, userID, dataHora.toISOString());
-              }
-              }
-            />
-          </ScrollView>
+                  </View>
+                )}
+                <Button
+                  text={dataHora.toLocaleTimeString()}
+                  onClick={() => setShowPicker2(true)}
+                />
+                {showPicker2 && (
+                  <DateTimePicker
+                    value={dataHora || new Date()}
+                    mode="time"
+                    display={Platform.OS === "ios" ? "spinner" : "default"}
+                    onValueChange={(event, selectedDate) => {
+                      setShowPicker(false);
+                      if (selectedDate) setDataHora(selectedDate);
+                      setShowPicker2(false);
+                    }}
+                    onDismiss={() => setOpen(false)}
+                  />
+                )}
+              </>
+            )}
+          </View>
+          <Text>{"\n"}</Text>
+          <Button
+            text="Criar evento"
+            onClick={() => {
+              CreateEvent(descricao, value, userID, dataHora.toISOString());
+            }
+            }
+          />
+        </ScrollView>
       </View>
     </SafeAreaView>
   );
