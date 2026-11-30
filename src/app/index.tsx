@@ -18,8 +18,8 @@ export default function Index() {
   });
   return (
     <View style={ContainerStyles.centerContainer}>
-      <Image style={{width: "10%", height: "10%"}} source={require("@/assets/images/saidapp_nobackground.png")}></Image>
-      <View style={{flexDirection: "row", rowGap: 0}}>
+      <Image style={{ width: "10%", height: "10%" }} source={require("@/assets/images/saidapp_nobackground.png")}></Image>
+      <View style={{ flexDirection: "row", rowGap: 0 }}>
         <Text style={styles.titleScreenText_part1}>Said</Text>
         <Text style={styles.titleScreenText_part2}>App</Text>
       </View>

@@ -27,7 +27,6 @@ export default function Mapa({ coords, aoSelecionar }: MapaProps) {
       style={styles.mapa}
       mapStyle={ESTILO}
       onPress={(e) => {
-        // o MapLibre usa a ordem [longitude, latitude]
         const [longitude, latitude] = e.nativeEvent.lngLat;
         selecionar({ latitude, longitude });
       }}
@@ -41,7 +40,7 @@ export default function Mapa({ coords, aoSelecionar }: MapaProps) {
       <Marker lngLat={[posicao.longitude, posicao.latitude]}>
         <View style={styles.marcador} />
       </Marker>
-      <Text  style={{ fontSize: 11, padding: 4 }} onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}>© OpenStreetMap contributors</Text>
+      <Text style={{ fontSize: 11, padding: 4 }} onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}>© OpenStreetMap contributors</Text>
     </Map>
   );
 }
