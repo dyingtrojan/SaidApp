@@ -39,9 +39,10 @@ export default function Eventos() {
           const eventosGrupo = await Promise.all(
             res.data.map(async (evento: Evento) => {
               let local = null;
-              if (evento.local) {
-                const resLocal = await getLocal(evento.local.localid);
-                local = resLocal.data;
+              console.log(evento.localid)
+              if (evento.localid) {
+                const resLocal = await getLocal(evento.localid);
+                local = resLocal.data.nome;
               }
               return { ...evento, grupo: groupsLocalUser[index], local };
             }),
@@ -67,7 +68,7 @@ export default function Eventos() {
             <View key={evento.id}>
               <SaidaCard
                 titulo={evento.descricao}
-                local={evento.local?.nome || "Local não definido"}
+                local={evento.local || "Local não definido"}
                 data={evento.datahora || ""}
                 grupo={evento.grupo.nome}
                 usuarioCriadorID={evento.usuariocriadorid}

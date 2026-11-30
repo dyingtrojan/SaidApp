@@ -556,7 +556,7 @@ export async function getLocal(localId: number) {
   const { data, error } = await supabase
     .from("locais")
     .select("*")
-    .eq("id", localId)
+    .eq("localid", localId)
     .single();
   if (error) {
     console.log("Erro ao buscar local: " + error);
@@ -565,10 +565,10 @@ export async function getLocal(localId: number) {
   return { data };
 }
 
-export async function criarLocal(nome: string, descricao: string) {
+export async function criarLocal(nome: string, descricao: string, lat?:number, long?:number) {
   const { data, error } = await supabase
     .from("locais")
-    .insert({ nome: nome, descricao: descricao })
+    .insert({ nome: nome, descricao: descricao, lat:lat, long:long })
     .select()
     .single();
   if (error) {

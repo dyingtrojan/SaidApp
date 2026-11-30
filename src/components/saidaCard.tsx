@@ -1,7 +1,6 @@
 import { getUserID } from "@/app/auth/authContext";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Divider } from '@rneui/themed';
 import { StyleSheet, Text, View } from "react-native";
 import { Button } from "./button";
 import { Colors } from "./colors";
@@ -70,7 +69,7 @@ export function SaidaCard(props: SaidaCardProps) {
           <Text style={styles.title}>{props.titulo.length > 33 ? props.titulo.slice(0, 32) + "..." : props.titulo}</Text>
         </View>
       </View>
-      <Text style={{flexShrink: 1}}>{props.local}</Text>
+      {props.local.length != 0 ? <Text style={{flexShrink: 1}}>{props.local}</Text> : <View></View>}
       <Text style={{flexShrink: 1}}>{props.grupo}</Text>
       {ehCriador && (
         <View style={{alignSelf: "center", justifyContent: "center", flex: 1}}>
@@ -94,6 +93,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     margin: 10,
     width: 300,
+
     maxHeight: "auto"
   },
   topPart: {

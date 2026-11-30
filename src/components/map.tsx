@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Camera, Map, Marker } from '@maplibre/maplibre-react-native';
 
 export type Posicao = { latitude: number; longitude: number };
@@ -41,6 +41,7 @@ export default function Mapa({ coords, aoSelecionar }: MapaProps) {
       <Marker lngLat={[posicao.longitude, posicao.latitude]}>
         <View style={styles.marcador} />
       </Marker>
+      <Text  style={{ fontSize: 11, padding: 4 }} onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}>© OpenStreetMap contributors</Text>
     </Map>
   );
 }
