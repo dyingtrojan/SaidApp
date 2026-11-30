@@ -85,7 +85,6 @@ export default function TelaInicial() {
           Próximas saídas
         </Text>
         <Text>{"\n"}</Text>
-        <Button text="MAPA" onClick={() => router.navigate("/locais")} />
         <ScrollView horizontal style={ContainerStyles.sidewaysContainer}>
           {eventos.length === 0 ? (
             <Text>Nenhum evento marcado ainda.</Text>
@@ -94,7 +93,7 @@ export default function TelaInicial() {
               <SaidaCard
                 key={evento.id}
                 titulo={evento.descricao}
-                local={evento.local?.nome || "Local não definido"}
+                local={evento.local?.nome || ""}
                 data={evento.datahora || ""}
                 grupo={evento.grupo.nome}
               />

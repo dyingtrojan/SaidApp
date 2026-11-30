@@ -5,6 +5,7 @@ export interface Evento {
   id: number;
   descricao: string;
   grupo: Grupo;
-  local: Local;
+  localid: number;
   datahora: string;
+  local?: string;
 }

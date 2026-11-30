@@ -110,7 +110,7 @@ export default function EditarEvento() {
 
   return (
     <View style={ContainerStyles.centerContainer}>
-      <View style={styles.login}>
+      <View style={ContainerStyles.login}>
         <View style={HeaderStyles.header}>
           <Link
             style={{ fontWeight: "500", fontSize: 20 }}
