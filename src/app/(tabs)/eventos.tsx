@@ -21,14 +21,14 @@ export default function Eventos() {
   const [loading, setLoading] = useState(true);
   const [grupos, setGrupos] = useState<Grupo[] | []>([]);
   useEffect(() => {
-      async function checkLogin() {
-        const check = await checkIfLogged();
-        if (check == false) {
-          router.replace("/auth/login");
-        }
+    async function checkLogin() {
+      const check = await checkIfLogged();
+      if (check == false) {
+        router.replace("/auth/login");
       }
-      checkLogin();
-    }, []);
+    }
+    checkLogin();
+  }, []);
   useEffect(() => {
     async function fetchData() {
       const groupsLocalUser = await getGroupsLocalUserIsMemberInfo();
@@ -39,7 +39,6 @@ export default function Eventos() {
           const eventosGrupo = await Promise.all(
             res.data.map(async (evento: Evento) => {
               let local = null;
-              console.log(evento.localid)
               if (evento.localid) {
                 const resLocal = await getLocal(evento.localid);
                 local = resLocal.data.nome;
@@ -50,7 +49,11 @@ export default function Eventos() {
           eventosTemp.push(...eventosGrupo);
         }
       }
-      setEventos(eventosTemp as any);
+      const agora = new Date();
+      const eventosFuturos = eventosTemp.filter(
+        (evento) => evento.datahora && new Date(evento.datahora) >= agora,
+      );
+      setEventos(eventosFuturos as any);
       setLoading(false);
     }
     fetchData();
@@ -58,12 +61,12 @@ export default function Eventos() {
 
   return (
     <SafeAreaView style={ContainerStyles.normalContainer}>
-      <View style={ContainerStyles.centerContainer}> 
+      <View style={ContainerStyles.centerContainer}>
         <HeaderButton
           text="Criar evento"
           onClick={() => router.push("/eventos/criar")}
         />
-        <ScrollView style={style.gap} contentContainerStyle={{alignItems: "center", gap: 10}}>
+        <ScrollView style={style.gap} contentContainerStyle={{ alignItems: "center", gap: 10 }}>
           {eventos?.map((evento: any) => (
             <View key={evento.id}>
               <SaidaCard

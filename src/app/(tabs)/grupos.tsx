@@ -15,7 +15,7 @@ import { HeaderStyles } from "@/components/styles/headerStyles";
 export default function Grupos() {
   const [data, setData] = useState<Grupo[] | null>(null);
   const [loading, setLoading] = useState(true);
-  
+
   useEffect(() => {
     async function checkLogin() {
       const check = await checkIfLogged();
@@ -39,41 +39,38 @@ export default function Grupos() {
     fetchData();
   }, []);
   return (
-    <SafeAreaView>
-      <ScrollView>
-        <View style={ContainerStyles.centerContainer}>
-          <Text style={styles.title}>Grupos</Text>
-          <View>
-            <View style={HeaderStyles.fixedHeader}>
-              <HeaderButton
-                text="Criar grupo"
-                onClick={() => router.replace("/grupo/criar")}
-              />
-              <HeaderButton
-                text="Recomendações de grupos"
-                onClick={() => router.replace("/grupo/gruposSimilares")}
-              />
-            </View>
+    <SafeAreaView style={{ flex: 1 }}>
+      <View style={[ContainerStyles.centerContainer, { flex: 1 }]}>
+        <Text style={styles.title}>Grupos</Text>
+        <View>
+          <View style={HeaderStyles.fixedHeader}>
+            <HeaderButton
+              text="Criar grupo"
+              onClick={() => router.replace("/grupo/criar")}
+            />
+            <HeaderButton
+              text="Recomendações de grupos"
+              onClick={() => router.replace("/grupo/gruposSimilares")}
+            />
           </View>
-          <Text>{"\n"}</Text>
-          <Text style={styles.subtitle}>Grupos você que participa</Text>
-          <Text>{"\n"}</Text>
-          <ScrollView>
-            {data?.map((grupo) => (
-              <View key={grupo.id}>
-                <GrupoCard
-                  key={grupo.id}
-                  id={grupo.id}
-                  nome={grupo.nome}
-                  descricao={grupo.descricao}
-                  usuarioCriadorID={grupo.usuariocriadorid}
-                />
-                <Text>{"\n"}</Text>
-              </View>
-            ))}
-          </ScrollView>
         </View>
-      </ScrollView>
+        <Text>{"\n"}</Text>
+        <Text style={styles.subtitle}>Grupos que você participa</Text>
+        <Text>{"\n"}</Text>
+        <ScrollView style={{ width: "100%" }} contentContainerStyle={{ paddingBottom: 20 }}>
+          {data?.map((grupo) => (
+            <View key={grupo.id}>
+              <GrupoCard
+                id={grupo.id}
+                nome={grupo.nome}
+                descricao={grupo.descricao}
+                usuarioCriadorID={grupo.usuariocriadorid}
+              />
+              <Text>{"\n"}</Text>
+            </View>
+          ))}
+        </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }

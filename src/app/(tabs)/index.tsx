@@ -37,7 +37,7 @@ export default function TelaInicial() {
   useEffect(() => {
     async function fetchEventos() {
       const groupsLocalUser = await getGroupsLocalUserIsMemberInfo();
-      var eventosTemp: any[] = [];
+      var eventosTemp: Evento[] = [];
       for (let index = 0; index < groupsLocalUser.length; index++) {
         const res = await getEventsOfGroup(groupsLocalUser[index].id);
         if (Array.isArray(res.data) && res.data?.length != 0) {
@@ -48,10 +48,13 @@ export default function TelaInicial() {
           eventosTemp.push(...eventosGrupo);
         }
       }
-      const agora = new Date();
+
+      const agora = new Date().getTime();
       const eventosFuturos = eventosTemp.filter(
-        (evento) => evento.datahora && new Date(evento.datahora) >= agora,
+        (evento) =>
+          evento.datahora && new Date(evento.datahora).getTime() >= agora
       );
+
       setEventos(eventosFuturos);
     }
 
@@ -79,19 +82,17 @@ export default function TelaInicial() {
   }, []);
 
   return (
-    <ScrollView style={{backgroundColor: Colors.light}}>
+    <ScrollView style={{ backgroundColor: Colors.light }}>
       <SafeAreaView style={{ padding: 10 }}>
-        <Text style={styles.subtitle}>
-          Próximas saídas
-        </Text>
+        <Text style={styles.subtitle}>Próximas saídas</Text>
         <Text>{"\n"}</Text>
         <ScrollView horizontal style={ContainerStyles.sidewaysContainer}>
           {eventos.length === 0 ? (
             <Text>Nenhum evento marcado ainda.</Text>
           ) : (
-            eventos.map((evento) => (
+            eventos.map((evento, index) => (
               <SaidaCard
-                key={evento.id}
+                key={evento.id ?? `${evento.datahora}-${index}`}
                 titulo={evento.descricao}
                 local={evento.local?.nome || ""}
                 data={evento.datahora || ""}

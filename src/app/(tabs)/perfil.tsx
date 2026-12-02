@@ -22,15 +22,15 @@ export default function Perfil() {
   const [image, setImage] = useState<string | null>(null);
   const [interesses, setInteresses] = useState<Interesse[] | null>(null);
 
-    useEffect(() => {
-      async function checkLogin() {
-        const check = await checkIfLogged();
-        if (check == false) {
-          router.replace("/auth/login");
-        }
+  useEffect(() => {
+    async function checkLogin() {
+      const check = await checkIfLogged();
+      if (check == false) {
+        router.replace("/auth/login");
       }
-      checkLogin();
-    }, []);
+    }
+    checkLogin();
+  }, []);
   useEffect(() => {
     async function fetchData() {
       // pegar info do usuario
@@ -79,10 +79,10 @@ export default function Perfil() {
               <HeaderButton text="Sair" onClick={() => logOutofAccount()} />
             </View>
           </View>
-         
+
         </View>
 
-        <View style={{ flex: 5, padding: 20 }}>
+        <View style={{ flex: 5, padding: 20, overflowY: "scroll" }}>
           <Text style={styles.subtitle}>Interesses</Text>
           {interesses?.map((interesse) => (
             <Text key={interesse.id}>· {interesse.nome}</Text>

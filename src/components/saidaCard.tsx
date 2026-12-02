@@ -27,13 +27,13 @@ function formatarData(dataISO: string) {
   });
 }
 
-function monthNumberToShortString(dataISO: string){
+function monthNumberToShortString(dataISO: string) {
   const months = [
     "JAN", "FER", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEC"
   ]
   if (!dataISO) return "";
   const data = new Date(dataISO);
-  return months[data.getMonth() - 1]
+  return months[data.getMonth()]
 
 }
 
@@ -61,21 +61,21 @@ export function SaidaCard(props: SaidaCardProps) {
     <View style={styles.container}>
       <View style={styles.topPart}>
         <View style={styles.dateBox}>
-          <Text style={{flexShrink: 1, fontSize: 24, fontWeight: "bold"}}>{formatarData(props.data || "").slice(0,2)}</Text>
-          <Text style={{flexShrink: 1}}>{monthNumberToShortString(props.data || "")}</Text>
-          <Text style={{flexShrink: 1}}>{formatarData(props.data || "").slice(6,10)}</Text>
+          <Text style={{ flexShrink: 1, fontSize: 24, fontWeight: "bold" }}>{formatarData(props.data || "").slice(0, 2)}</Text>
+          <Text style={{ flexShrink: 1 }}>{monthNumberToShortString(props.data || "")}</Text>
+          <Text style={{ flexShrink: 1 }}>{formatarData(props.data || "").slice(6, 10)}</Text>
         </View>
-        <View style={{justifyContent: "center", alignContent: "center", minHeight: "auto", width: "100%"}}>
+        <View style={{ justifyContent: "center", alignContent: "center", minHeight: "auto", width: "100%" }}>
           <Text style={styles.title}>{props.titulo.length > 33 ? props.titulo.slice(0, 32) + "..." : props.titulo}</Text>
         </View>
       </View>
-      {props.local.length != 0 ? <Text style={{flexShrink: 1}}>{props.local}</Text> : <View></View>}
-      <Text style={{flexShrink: 1}}>{props.grupo}</Text>
+      {props.local.length != 0 ? <Text style={{ flexShrink: 1 }}>{props.local}</Text> : <View></View>}
+      <Text style={{ flexShrink: 1 }}>{props.grupo}</Text>
       {ehCriador && (
-        <View style={{alignSelf: "center", justifyContent: "center", flex: 1}}>
+        <View style={{ alignSelf: "center", justifyContent: "center", flex: 1 }}>
           <Button
-          text="Editar evento"
-          onClick={() => router.push(`/eventos/editar/${props.id}`)}
+            text="Editar evento"
+            onClick={() => router.push(`/eventos/editar/${props.id}`)}
           />
         </View>
       )}
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   title: {
     width: "70%",
     flexGrow: 1,
-    fontFamily:"Quicksand_700Bold",
+    fontFamily: "Quicksand_700Bold",
     textAlign: "left",
     fontSize: 24,
     fontWeight: "bold",
