@@ -18,7 +18,7 @@ export default function CriarInteresse() {
         <SafeAreaView style={ContainerStyles.normalContainer}>
             <View style={HeaderStyles.header}>
                 <Text style={styles.title}>Criação de interesse</Text>
-                <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/perfil/criarInteresse"}>
+                <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/perfil/interesses"}>
                     ← Voltar
                 </Link>
             </View>
@@ -27,11 +27,11 @@ export default function CriarInteresse() {
                 <TextInput style={styles.input} value={nome} onChangeText={(v) => setNome(v)}></TextInput>
                 <Text>{"\n"}</Text>
                 <Text>O quão quieto o interesse pode ser realizado (-50 - 50): </Text>
-                <Slider value={quietude} onValueChange={setQuietude} minimumValue={-50} maximumValue={50} step={0.1} />
-                <Text>{quietude}</Text>
+                <Slider style={{ width: "100%", height: 40 }} value={quietude} onValueChange={setQuietude} minimumValue={-50} maximumValue={50} step={0.1} />
+                <Text>{quietude.toFixed(1)}</Text>
                 <Text>O quão comunicativo você tem que ser (-50 - 50): </Text>
-                <Slider value={comLevels} onValueChange={setComLevels} minimumValue={-50} maximumValue={50} step={0.1} />
-                <Text>{comLevels}</Text>
+                <Slider style={{ width: "100%", height: 40 }} value={comLevels} onValueChange={setComLevels} minimumValue={-50} maximumValue={50} step={0.1} />
+                <Text>{comLevels.toFixed(1)}</Text>
                 <Button text="Criar Interesse" onClick={() => CreateInterest(nome, quietude, comLevels)} />
             </View>
         </SafeAreaView>

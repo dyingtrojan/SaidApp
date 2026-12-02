@@ -39,7 +39,6 @@ export default function Eventos() {
           const eventosGrupo = await Promise.all(
             res.data.map(async (evento: Evento) => {
               let local = null;
-              console.log(evento.localid)
               if (evento.localid) {
                 const resLocal = await getLocal(evento.localid);
                 local = resLocal.data.nome;
