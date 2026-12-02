@@ -22,7 +22,7 @@ export default function MapaLeaflet({ coords, aoSelecionar }: MapaProps) {
   }
 
   return (
-    <MapContainer center={posicao} zoom={15} style={{ height: '100vh', width: '100%' }}>
+    <MapContainer center={posicao} zoom={15} style={{ height: '100%', width: '100%' }}>
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="&copy; OpenStreetMap contributors"

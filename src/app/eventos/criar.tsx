@@ -83,50 +83,54 @@ export default function CriarEvento() {
     setNovoLocalNome("");
     setNovoLocalDescricao("");
     setMostrarNovoLocal(false);
-    return resultado.data.id
+    return resultado.data.localid
   }
 
-  async function selecionarPonto(posicao: Posicao) {
-    if (buscando) return;
+  async function selecionarPonto(posicao: Posicao, nomes?: string[]) {
     setLngLat(posicao);
-    setNomesPOI([]);
-    setBuscando(true);
-    try {
-      const nomes = await buscarPOI(posicao.latitude, posicao.longitude);
-      setNomesPOI(nomes);
-      if (nomes.length === 0) {
-        setNovoLocalNome("");
-        setMostrarNovoLocal(true);
+    setNomesPOI(nomes ?? []);
+  
+    let lista = nomes;
+    if (lista === undefined) {
+      // web: o mapa não tem POIs, busca na API
+      setBuscando(true);
+      try {
+        lista = await buscarPOI(posicao.latitude, posicao.longitude);
+        setNomesPOI(lista);
+      } catch (e) {
+        console.log("erro ao buscar POI", e);
+        lista = [];
+      } finally {
+        setBuscando(false);
       }
-    } catch (e) {
-      alert("Erro ao buscar o local: " + e);
-    } finally {
-      setBuscando(false);
+    }
+  
+    if (lista.length === 0) {
+      setNovoLocalNome("");
+      setMostrarNovoLocal(true);
     }
   }
-  async function CreateEvent(descricao: string, value: number, userID: string, datahora: string) {
-    const localID = await adicionarNovoLocal()
 
-    createEvent(descricao, value, userID, datahora, localID);
+  async function CreateEvent(descricao: string, value: number, userID: string, datahora: string) {
+    const localID:number = await adicionarNovoLocal()
+    await createEvent(descricao, value, userID, datahora, localID);
     router.push("/(tabs)/eventos");
   }
 
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <View style={{ flex: 1, padding: 1 }}>
-        <View style={HeaderStyles.header}>
-          <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/eventos"}>
+    <SafeAreaView style={ContainerStyles.normalContainer}>
+      <View style={{ flex: 1}}>
+      <Link style={{ paddingTop: 10, fontWeight: "500", fontSize: 20 }} href={"/(tabs)/eventos"}>
             ← Voltar
           </Link>
-          <Text>{"\n"}</Text>
-          <Text style={styles.title}>Criação de evento</Text>
-        </View>
-        <View style={{ width: "100%", height: "25%" }}>
+          <Text style={{fontSize: 32, fontFamily: "Quicksand_400Regular", fontWeight: "bold"}}>Criação de evento</Text>
           {erro ? <Text>{erro}</Text>
-            : coords ? <Mapa coords={coords} aoSelecionar={selecionarPonto} />
-              : <ActivityIndicator style={{ flex: 1 }} />}
+            : coords ? <Mapa coords={coords} aoSelecionar={selecionarPonto}/> 
+            : <ActivityIndicator style={{ flex: 1 }} />}
+            <Text style={{ fontSize: 11, padding: 4 }} onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}>© OpenStreetMap contributors</Text>
         </View>
+      <View style={{ flex: 1, padding: 1}}>
 
         {buscando && <ActivityIndicator />}
         {nomesPOI.map((n) => (
