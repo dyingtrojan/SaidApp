@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native"
 import { Colors } from "../colors"
+import { Sombras } from "../shadows"
 
 
 export const ContainerStyles = StyleSheet.create({
@@ -13,18 +14,24 @@ export const ContainerStyles = StyleSheet.create({
         justifyContent: "center",
         padding: 10,
     },
+    
+    telaConteudo: {
+        padding: 16,
+        paddingBottom: 40,
+    },
+    
     formContainer: {
         alignItems: "center",
         justifyContent: "center",
-        borderColor: "#666565",
-        borderWidth: 1,
-        borderRadius: 10,
+        backgroundColor: Colors.branco,
+        borderRadius: 16,
         padding: 20,
+        ...Sombras.leve,
     },
     sidewaysContainer: {
         flex: 1,
         padding: 10,
-        
+
         overflow: "scroll",
         flexDirection: "row",
         rowGap: 20
@@ -36,9 +43,9 @@ export const ContainerStyles = StyleSheet.create({
     login: {
         alignItems: "center",
         justifyContent: "center",
-        borderColor: Colors.cream,
-        borderWidth: 1,
-        borderRadius: 10,
+        backgroundColor: Colors.branco,
+        borderRadius: 16,
         padding: 20,
+        ...Sombras.leve,
       },
 })

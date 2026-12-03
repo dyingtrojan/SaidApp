@@ -1,6 +1,4 @@
 import { StyleSheet } from "react-native";
-import { useFonts } from 'expo-font';
-import { Color } from "expo-router";
 import { Colors } from "./colors";
 
 export const styles = StyleSheet.create({
@@ -11,6 +9,7 @@ export const styles = StyleSheet.create({
     padding: 10,
     width: "100%",
     height: 80,
+    textAlignVertical: "top",
   },
   containerScroll: {
     padding: 30,
@@ -23,6 +22,7 @@ export const styles = StyleSheet.create({
   buttonProfileEdit: {
     alignSelf: "flex-end",
     flexDirection: "row",
+    flexWrap: "wrap",
     alignContent: "flex-end",
   },
   input: {
@@ -43,20 +43,23 @@ export const styles = StyleSheet.create({
     width: "auto",
     height: 40,
   },
+  
   title: {
     fontSize: 45,
-    fontFamily: "Quicksand_400Regular",
-    fontWeight: "bold",
+    fontFamily: "Quicksand_700Bold",
   },
   subtitle: {
     fontSize: 32,
     fontFamily: "Quicksand_700Bold",
-    fontWeight: "semibold",
+  },
+  secao: {
+    fontSize: 22,
+    fontFamily: "Quicksand_700Bold",
+    color: Colors.darkTeal,
   },
   subtitle2: {
     fontSize: 16,
     fontFamily: "Quicksand_400Regular",
-    fontWeight: "condensed",
     color: "#303030",
   },
   buttons: {
@@ -70,14 +73,15 @@ export const styles = StyleSheet.create({
   },
   titleScreenText_part1: {
     fontSize: 45,
-    fontFamily: "Quicksand_400Regular",
-    fontWeight: "bold",
-    color: Colors.darkTeal
+    fontFamily: "Quicksand_700Bold",
+    color: Colors.darkTeal,
   },
   titleScreenText_part2: {
     fontSize: 45,
-    fontFamily: "Quicksand_400Regular",
-    fontWeight: "bold",
-    color: Colors.carrotOrange
-  }
+    fontFamily: "Quicksand_700Bold",
+    color: Colors.carrotOrange,
+  },
+  espaco: {
+    height: 16,
+  },
 });

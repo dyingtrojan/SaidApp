@@ -2,6 +2,6 @@ export interface Usuarios {
   id: string;
   nome: string;
   username: string;
-  fotoperfil: string;
-  datanascimento: Date;
+  fotoperfil?: string | null;
+  datanascimento?: string | null;
 }

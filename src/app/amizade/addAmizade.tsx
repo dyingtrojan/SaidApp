@@ -1,98 +1,107 @@
+import { Sombras } from "@/components/shadows";
+import { Colors } from "@/components/colors";
+import { ScreenHeader } from "@/components/screenHeader";
 import { Button } from "@/components/button";
 import { styles } from "@/components/styles";
 import { UserCard } from "@/components/userCard";
-import {
-  addFriendship,
-  getUserByHandle,
-  getUserFriendship,
-} from "@/lib/databaseHandler";
-import { Link, router } from "expo-router";
-import { useState } from "react";
-import { ScrollView, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { getUserID } from "../auth/authContext";
-import { Amizade } from "../interfaces/amizade";
+import { addFriendship, getUserByHandle, getUserFriendship } from "@/lib/databaseHandler";
+import { aviso } from "@/lib/dialogs";
+import { getUserID } from "@/lib/session";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, Text, TextInput, View } from "react-native";
 import { Usuarios } from "../interfaces/usuarios";
-import { ContainerStyles } from "@/components/styles/containerStyles";
-import { HeaderStyles } from "@/components/styles/headerStyles";
 
-async function getUsers(handle: string) {
-  if (handle == "") {
-    return [];
-  }
-  handle = handle.replaceAll("@", "");
+async function buscarUsuarios(handle: string): Promise<Usuarios[]> {
   const USER_ID = await getUserID();
-  const res = await getUserByHandle(handle);
-  const userFriendships = await getUserFriendship(USER_ID);
-  const userSearch = res.data as Usuarios[];
-
-  const friendIds = new Set(
-    userFriendships.map((f: Amizade) =>
-      f.usuario1id === USER_ID ? f.usuario2id : f.usuario1id,
-    ),
+  const [res, amizades] = await Promise.all([getUserByHandle(handle), getUserFriendship(USER_ID)]);
+  const jaRelacionados = new Set(
+    amizades.map((f) => (f.usuario1id === USER_ID ? f.usuario2id : f.usuario1id)),
   );
-
-  const resultado = userSearch.filter((u) => !friendIds.has(u.id));
-
-  return resultado;
+  return (res.data ?? []).filter((u) => !jaRelacionados.has(u.id));
 }
 
 export default function AddAmizade() {
-  const [anotherUser, setAnotherUser] = useState("");
-  const [usuarios, setUsuarios] = useState<Usuarios[] | []>([]);
+  const [busca, setBusca] = useState("");
+  const [usuarios, setUsuarios] = useState<Usuarios[]>([]);
+  const [buscando, setBuscando] = useState(false);
+
+  useEffect(() => {
+    const termo = busca.replaceAll("@", "").trim();
+    if (!termo) {
+      setUsuarios([]);
+      return;
+    }
+    let ativo = true;
+    const t = setTimeout(async () => {
+      setBuscando(true);
+      const lista = await buscarUsuarios(termo);
+      if (!ativo) return;
+      setUsuarios(lista);
+      setBuscando(false);
+    }, 300);
+    return () => {
+      ativo = false;
+      clearTimeout(t);
+    };
+  }, [busca]);
+
+  async function pedir(usuario: Usuarios) {
+    const res = await addFriendship(usuario.id);
+    if (!res.success) {
+      return aviso((res.error as any)?.message ?? "Não foi possível enviar a solicitação.");
+    }
+    router.replace("/(tabs)/amizades");
+  }
+
   return (
-    <SafeAreaView style={ContainerStyles.normalContainer}>
-      <View style={HeaderStyles.header}>
-        <Link
-          style={{ fontWeight: "500", fontSize: 20 }}
-          href={"/(tabs)/amizades"}
-        >
-          ← Voltar
-        </Link>
-        <Text style={styles.title}>Amizades</Text>
-      </View>
-      <View style={{ flexDirection: "row" }}>
+    <View style={{ flex: 1, backgroundColor: Colors.light }}>
+      <ScreenHeader
+        titulo="Adicionar amizade"
+        subtitulo="Busque pelo nome de usuário"
+        voltarPara="/(tabs)/amizades"
+      />
+      <View style={{ padding: 16, paddingBottom: 0 }}>
         <TextInput
-          style={styles.input}
-          placeholder="Digite o nome de usuario (@nome_de_usuario)"
-          defaultValue={anotherUser}
+          style={[styles.input, { backgroundColor: Colors.branco }]}
+          placeholder="Digite o nome de usuário (@nome_de_usuario)"
+          value={busca}
           placeholderTextColor={"#b4b0b0"}
-          onChangeText={async (userhandle) =>
-            setUsuarios(await getUsers(userhandle))
-          }
-        ></TextInput>
+          onChangeText={setBusca}
+          autoCapitalize="none"
+        />
       </View>
-      <Text>{"\n"}</Text>
-      <ScrollView>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+        {buscando && <ActivityIndicator />}
         {usuarios.map((usuario) => (
           <View
             key={usuario.id}
             style={{
               flexDirection: "row",
-              width: "100%",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              marginBottom: 12,
+              padding: 14,
+              borderRadius: 16,
+              backgroundColor: Colors.branco,
+              ...Sombras.leve,
             }}
           >
             <UserCard
-              key={usuario.id}
               id={usuario.id}
               nome={usuario.nome}
               username={usuario.username}
               fotoperfil={usuario.fotoperfil}
             />
-            <View style={{ flex: 1, alignItems: "flex-end" }}>
-              <Button
-                text="Pedir solicitação"
-                onClick={() => sendFrienshipRequest(usuario.id)}
-              />
-            </View>
+            <Button text="Pedir solicitação" onClick={() => pedir(usuario)} />
           </View>
         ))}
+        {!buscando && busca.trim() !== "" && usuarios.length === 0 && (
+          <Text>Ninguém encontrado.</Text>
+        )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
-}
-
-async function sendFrienshipRequest(anotherUserId: string) {
-  const res = await addFriendship(anotherUserId);
-  router.push("/(tabs)/amizades");
 }

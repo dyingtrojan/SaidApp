@@ -1,11 +1,12 @@
 import { Grupo } from "./grupo";
-import { Local } from "./local";
 
 export interface Evento {
   id: number;
   descricao: string;
-  grupo: Grupo;
-  localid: number;
+  grupoid?: number;
+  grupo?: Grupo;
+  localid?: number | null;
   datahora: string;
+  usuariocriadorid?: string;
   local?: string;
 }

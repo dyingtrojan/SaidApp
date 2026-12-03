@@ -1,137 +1,110 @@
-import { getUserID } from "@/app/auth/authContext";
 import { Interesse } from "@/app/interfaces/interesse";
+import { aviso } from "@/lib/dialogs";
 import {
   addUserToGroup,
-  getGroupInterests,
+  getGroupInterestsInfo,
   getGroupMembers,
-  getInteresse,
   removeMemberFromGroup,
 } from "@/lib/databaseHandler";
+import { getUserID } from "@/lib/session";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Button } from "./button";
-import { styles } from "./styles";
 import { Colors } from "./colors";
+import { Sombras } from "./shadows";
+import { styles } from "./styles";
 
 type GrupoCardProps = {
   id: number;
   nome: string;
   descricao: string;
   usuarioCriadorID: string;
+  
+  onChange?: () => void;
 };
 
-function GroupCreator({ userID = "", usuarioCriadorID = "", groupId = 0 }) {
-  if (userID == usuarioCriadorID) {
-    return (
-      <View style={{ alignItems: "center", justifyContent: "center" }}>
-        <Button
-          text="Editar esse grupo"
-          onClick={() => router.push(`/grupo/editar/${groupId}`)}
-        />
-        <Text>Você criou esse grupo.</Text>
-      </View>
-    );
-  }
-  return null;
-}
-
 export function GrupoCard(props: GrupoCardProps) {
-  const [user_id, setUserID] = useState("null");
-  const [interesses, setInteresses] = useState<Interesse[] | []>([]);
-  const [usuariocriadorid, setUsuarioCriadorId] = useState<string | undefined>(
-    "",
-  );
-  const [userIsInGroup, setUserIsInGroup] = useState("Entre no grupo");
-  const [members, setMembers] = useState<string[]>([]);
+  const [userId, setUserId] = useState("");
+  const [interesses, setInteresses] = useState<Interesse[]>([]);
+  const [membros, setMembros] = useState<string[]>([]);
+
   useEffect(() => {
-    async function get_userId() {
-      const usId = await getUserID();
-      setUserID(usId);
-    }
-    get_userId();
-    async function fetchData() {
-      setUsuarioCriadorId(props.usuarioCriadorID);
-      const resGrupoInterests = await getGroupInterests(props.id);
-      var interestArray: Interesse[] = [];
-      const getMembers = await getGroupMembers(props.id);
-      if (getMembers.data != undefined) {
-        setMembers(getMembers.data?.map((m) => m.usuarioid));
-      }
-      if (resGrupoInterests) {
-        for (
-          let index = 1;
-          index <= (resGrupoInterests.data?.length as any);
-          index++
-        ) {
-          const interest = await getInteresse(index);
-          interestArray.push(interest.data);
-        }
-        setInteresses(interestArray);
-      }
-    }
-    fetchData();
-  }, []);
-  useEffect(() => {
-    if (members.includes(user_id)) {
-      setUserIsInGroup("Sair do grupo");
+    let ativo = true;
+    (async () => {
+      const [uid, ints, mems] = await Promise.all([
+        getUserID(),
+        getGroupInterestsInfo(props.id),
+        getGroupMembers(props.id),
+      ]);
+      if (!ativo) return;
+      setUserId(uid);
+      setInteresses(ints);
+      setMembros((mems.data ?? []).map((m) => m.usuarioid));
+    })();
+    return () => {
+      ativo = false;
+    };
+  }, [props.id]);
+
+  const participa = membros.includes(userId);
+  const ehCriador = !!userId && userId === props.usuarioCriadorID;
+
+  async function alternarParticipacao() {
+    if (!userId) return;
+    if (participa) {
+      const res = await removeMemberFromGroup(props.id, userId);
+      if (!res.success) return aviso("Não foi possível sair do grupo.");
+      setMembros((m) => m.filter((id) => id !== userId));
     } else {
-      setUserIsInGroup("Entrar no grupo");
+      const res = await addUserToGroup(props.id, userId);
+      if (!res.success) return aviso("Não foi possível entrar no grupo.");
+      setMembros((m) => [...m, userId]);
     }
-  });
+    props.onChange?.();
+  }
+
   return (
     <View style={style.grupoCard}>
       <Text style={styles.subtitle}>{props.nome}</Text>
-      <Text>{"\n"}</Text>
-      <Text>{props.descricao}</Text>
-      <Text>{"\n"}</Text>
-      <Text>Interesses: </Text>
-      <View>
-        {interesses.map((interesse) => (
-          <Text key={interesse.id}>· {interesse.nome}</Text>
-        ))}
-      </View>
-      <Text>{"\n"}</Text>
-      <View>
-        <GroupCreator
-          userID={user_id}
-          usuarioCriadorID={props.usuarioCriadorID}
-          groupId={props.id}
-        />
-        <Text>{"\n"}</Text>
-        <Button
-          text={userIsInGroup}
-          onClick={() => {
-            if (userIsInGroup == "Sair do grupo") {
-              sairDoGrupo(props.id, user_id);
-              setUserIsInGroup("Entrar no grupo");
-            } else if (userIsInGroup == "Entrar no grupo") {
-              entrarNoGrupo(props.id, user_id);
-              setUserIsInGroup("Sair do grupo");
-            }
-          }}
-        />
+      <Text style={style.espaco}>{props.descricao}</Text>
+      <Text style={style.espaco}>
+        {membros.length} {membros.length === 1 ? "membro" : "membros"}
+      </Text>
+      {interesses.length > 0 && (
+        <View style={style.espaco}>
+          <Text>Interesses:</Text>
+          {interesses.map((interesse) => (
+            <Text key={interesse.id}>· {interesse.nome}</Text>
+          ))}
+        </View>
+      )}
+      <View style={[style.espaco, { alignItems: "center" }]}>
+        {ehCriador && (
+          <>
+            <Button
+              text="Editar esse grupo"
+              onClick={() => router.push(`/grupo/editar/${props.id}`)}
+            />
+            <Text>Você criou esse grupo.</Text>
+          </>
+        )}
+        <Button text={participa ? "Sair do grupo" : "Entrar no grupo"} onClick={alternarParticipacao} />
       </View>
     </View>
   );
-}
-
-async function sairDoGrupo(groupId: number, userId: string) {
-  const remUser = await removeMemberFromGroup(groupId, userId);
-  router.push("/(tabs)/grupos");
-}
-async function entrarNoGrupo(groupId: number, userId: string) {
-  const remUser = await addUserToGroup(groupId, userId);
-  router.push("/(tabs)/grupos");
 }
 
 const style = StyleSheet.create({
   grupoCard: {
     alignItems: "center",
     justifyContent: "center",
-    borderColor: Colors.cream,
-    borderWidth: 1,
-    borderRadius: 10,
+    backgroundColor: Colors.branco,
+    borderRadius: 16,
     padding: 20,
+    ...Sombras.leve,
   },
-})
+  espaco: {
+    marginTop: 12,
+  },
+});
