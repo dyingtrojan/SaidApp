@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Colors } from "./colors";
-import { Sombras } from "./shadows";
 
 type ButtonProp = {
   text: string;
@@ -40,11 +39,14 @@ const ButtonStyles = StyleSheet.create({
   },
   button: {
     backgroundColor: Colors.darkTeal,
+    color: "#ffffff",
+    borderColor: "#ffffff00",
+    textDecorationLine: "none",
+    textDecorationColor: "#ffffff",
     borderRadius: 15,
     width: 200,
     minHeight: 60,
     marginBottom: 20,
-    ...Sombras.leve,
   },
   inativo: {
     opacity: 0.6,

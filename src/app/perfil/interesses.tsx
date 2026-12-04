@@ -1,8 +1,8 @@
-import { Colors } from "@/components/colors";
-import { ScreenHeader } from "@/components/screenHeader";
 import { Button } from "@/components/button";
 import { SelectItem } from "@/components/selectItem";
 import { styles } from "@/components/styles";
+import { ContainerStyles } from "@/components/styles/containerStyles";
+import { HeaderStyles } from "@/components/styles/headerStyles";
 import {
   addInterestOfUser,
   deleteInterestOfUser,
@@ -12,9 +12,10 @@ import {
 } from "@/lib/databaseHandler";
 import { aviso } from "@/lib/dialogs";
 import { getUserID } from "@/lib/session";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Interesse } from "../interfaces/interesse";
 
 export default function InteressesPages() {
@@ -69,42 +70,43 @@ export default function InteressesPages() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader
-        titulo="Interesses"
-        subtitulo="Toque para marcar ou desmarcar"
-        voltarPara="/(tabs)/perfil"
-      />
-      <View style={{ padding: 16, paddingBottom: 0 }}>
+    <SafeAreaView style={ContainerStyles.normalContainer}>
+      <View style={HeaderStyles.header}>
+        <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/perfil"}>
+          ← Voltar
+        </Link>
+        <View style={{ flexDirection: "row" }}>
+          <Text style={styles.title}>Interesses</Text>
+        </View>
+      </View>
+      <View style={{ flexDirection: "row" }}>
         <TextInput
-          style={[styles.input, { backgroundColor: Colors.branco }]}
+          style={styles.input}
           placeholder="Digite o nome do seu interesse (Música)"
           value={busca}
           onChangeText={setBusca}
           placeholderTextColor={"#9d9d9d"}
         />
       </View>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
-      >
+      <ScrollView keyboardShouldPersistTaps="handled">
         {loading ? (
           <ActivityIndicator style={{ marginTop: 16 }} />
         ) : encontrados.length === 0 ? (
           <Text style={{ marginTop: 16 }}>Nenhum interesse encontrado. Que tal criar um?</Text>
         ) : (
           encontrados.map((interesse) => (
-            <SelectItem
-              key={interesse.id}
-              text={interesse.nome}
-              selected={selecionados.has(interesse.id)}
-              onToggle={() => alternar(interesse)}
-            />
+            <View key={interesse.id} style={{ flexDirection: "row", width: "100%" }}>
+              <SelectItem
+                text={interesse.nome}
+                selected={selecionados.has(interesse.id)}
+                onToggle={() => alternar(interesse)}
+              />
+            </View>
           ))
         )}
-        <View style={styles.espaco} />
+        <Text>{"\n"}</Text>
         <Button text="Criar interesse" onClick={() => router.push("/perfil/criarInteresse")} />
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

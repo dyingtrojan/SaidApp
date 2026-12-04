@@ -17,7 +17,7 @@ export function AmizadeCard(props: AmizadeCardProps) {
     <View style={{ flexDirection: "row" }}>
       <Image
         source={url ? { uri: url } : defaultProfilePicture}
-        style={{ width: 50, height: 50, borderRadius: 25, borderColor: "black", borderWidth: 1 }}
+        style={{ width: 50, height: 50, borderRadius: 50, borderColor: "black", borderWidth: 1 }}
       />
       <View style={{ marginLeft: 20 }}>
         <Text style={styles.subtitle}>{props.Usuario.nome}</Text>

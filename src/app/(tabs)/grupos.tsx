@@ -1,13 +1,14 @@
-import { Colors } from "@/components/colors";
 import { GrupoCard } from "@/components/grupoCard";
 import { HeaderButton } from "@/components/headerButton";
-import { ScreenHeader } from "@/components/screenHeader";
+import { styles } from "@/components/styles";
+import { ContainerStyles } from "@/components/styles/containerStyles";
+import { HeaderStyles } from "@/components/styles/headerStyles";
 import { getGroupsLocalUserIsMemberInfo } from "@/lib/databaseHandler";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Grupo } from "../interfaces/grupo";
-import { Sombras } from "@/components/shadows";
 
 export default function Grupos() {
   const [data, setData] = useState<Grupo[]>([]);
@@ -25,31 +26,45 @@ export default function Grupos() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader titulo="Grupos" subtitulo="Os grupos em que você participa" />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
-        <View style={[Sombras.media, { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 16 }]}>
-          <HeaderButton variant="primario" icon="add" text="Criar grupo" onClick={() => router.push("/grupo/criar")} />
-          <HeaderButton icon="sparkles-outline" text="Recomendações" onClick={() => router.push("/grupo/gruposSimilares")} />
+    <SafeAreaView style={{ flex: 1 }}>
+      <View style={[ContainerStyles.centerContainer, { flex: 1 }]}>
+        <Text style={styles.title}>Grupos</Text>
+        <View>
+          <View style={HeaderStyles.fixedHeader}>
+            <HeaderButton
+              text="Criar grupo"
+              onClick={() => router.push("/grupo/criar")}
+            />
+            <HeaderButton
+              text="Recomendações de grupos"
+              onClick={() => router.push("/grupo/gruposSimilares")}
+            />
+          </View>
         </View>
-        {loading ? (
-          <ActivityIndicator />
-        ) : data.length === 0 ? (
-          <Text style={{ textAlign: "center" }}>Você ainda não participa de nenhum grupo.</Text>
-        ) : (
-          data.map((grupo) => (
-            <View key={grupo.id} style={{ marginBottom: 16 }}>
-              <GrupoCard
-                id={grupo.id}
-                nome={grupo.nome}
-                descricao={grupo.descricao}
-                usuarioCriadorID={grupo.usuariocriadorid}
-                onChange={carregar}
-              />
-            </View>
-          ))
-        )}
-      </ScrollView>
-    </View>
+        <Text>{"\n"}</Text>
+        <Text style={styles.subtitle}>Grupos que você participa</Text>
+        <Text>{"\n"}</Text>
+        <ScrollView style={{ width: "100%" }} contentContainerStyle={{ paddingBottom: 20 }}>
+          {loading ? (
+            <ActivityIndicator />
+          ) : data.length === 0 ? (
+            <Text style={{ textAlign: "center" }}>Você ainda não participa de nenhum grupo.</Text>
+          ) : (
+            data.map((grupo) => (
+              <View key={grupo.id}>
+                <GrupoCard
+                  id={grupo.id}
+                  nome={grupo.nome}
+                  descricao={grupo.descricao}
+                  usuarioCriadorID={grupo.usuariocriadorid}
+                  onChange={carregar}
+                />
+                <Text>{"\n"}</Text>
+              </View>
+            ))
+          )}
+        </ScrollView>
+      </View>
+    </SafeAreaView>
   );
 }

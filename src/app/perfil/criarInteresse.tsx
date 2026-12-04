@@ -1,14 +1,14 @@
-import { Colors } from "@/components/colors";
-import { ScreenHeader } from "@/components/screenHeader";
 import { Button } from "@/components/button";
 import { styles } from "@/components/styles";
 import { ContainerStyles } from "@/components/styles/containerStyles";
+import { HeaderStyles } from "@/components/styles/headerStyles";
 import { createInterest } from "@/lib/databaseHandler";
 import { aviso } from "@/lib/dialogs";
 import Slider from "@expo/ui/community/slider";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CriarInteresse() {
   const [nome, setNome] = useState("");
@@ -25,14 +25,19 @@ export default function CriarInteresse() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader titulo="Novo interesse" voltarPara="/perfil/interesses" />
-      <ScrollView contentContainerStyle={ContainerStyles.telaConteudo}>
+    <SafeAreaView style={ContainerStyles.normalContainer}>
+      <ScrollView keyboardShouldPersistTaps="handled">
+        <View style={HeaderStyles.header}>
+          <Text style={styles.title}>Criação de interesse</Text>
+          <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/perfil/interesses"}>
+            ← Voltar
+          </Link>
+        </View>
         <View style={ContainerStyles.formContainer}>
           <Text>Nome do novo interesse</Text>
           <TextInput style={styles.input} value={nome} onChangeText={setNome} maxLength={40} />
-          <View style={styles.espaco} />
-          <Text>O quão quieto o interesse pode ser realizado (-50 a 50):</Text>
+          <Text>{"\n"}</Text>
+          <Text>O quão quieto o interesse pode ser realizado (-50 - 50): </Text>
           <Slider
             style={{ width: "100%", height: 40 }}
             value={quietude}
@@ -42,8 +47,7 @@ export default function CriarInteresse() {
             step={0.1}
           />
           <Text>{quietude.toFixed(1)}</Text>
-          <View style={styles.espaco} />
-          <Text>O quão comunicativo você tem que ser (-50 a 50):</Text>
+          <Text>O quão comunicativo você tem que ser (-50 - 50): </Text>
           <Slider
             style={{ width: "100%", height: 40 }}
             value={comLevels}
@@ -53,10 +57,9 @@ export default function CriarInteresse() {
             step={0.1}
           />
           <Text>{comLevels.toFixed(1)}</Text>
-          <View style={styles.espaco} />
           <Button text="Criar Interesse" onClick={criar} />
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

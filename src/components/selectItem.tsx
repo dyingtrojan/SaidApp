@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     width: "100%",
     minHeight: 35,
-    marginBottom: 10,
+    marginBottom: 20,
     justifyContent: "center",
   },
   a: {

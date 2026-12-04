@@ -1,9 +1,8 @@
 import { Button } from "@/components/button";
-import { Colors } from "@/components/colors";
 import { HeaderButton } from "@/components/headerButton";
-import { ScreenHeader } from "@/components/screenHeader";
-import { Sombras } from "@/components/shadows";
 import { styles } from "@/components/styles";
+import { ContainerStyles } from "@/components/styles/containerStyles";
+import { HeaderStyles } from "@/components/styles/headerStyles";
 import { UserCard } from "@/components/userCard";
 import {
   acceptFriendship,
@@ -11,9 +10,11 @@ import {
   removeFriendship,
 } from "@/lib/databaseHandler";
 import { aviso, confirmar } from "@/lib/dialogs";
+import { Divider } from "@rneui/base";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { AmizadeComUsuario, StatusAmizade } from "../interfaces/amizade";
 
 const SECOES: { status: StatusAmizade; titulo: string }[] = [
@@ -51,40 +52,37 @@ export default function Amizades() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader titulo="Amizades" subtitulo="Seus amigos e solicitações" />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
-        <View style={{ alignSelf: "flex-start", marginBottom: 8 }}>
+    <SafeAreaView style={ContainerStyles.normalContainer}>
+      <View style={HeaderStyles.header}>
+        <Text style={styles.title}>Amizades</Text>
+        <View style={{ flexDirection: "row" }}>
           <HeaderButton
-            variant="primario"
-            icon="person-add-outline"
-            text="Adicionar amizade"
+            text="Adicionar uma amizade"
             onClick={() => router.push("/amizade/addAmizade")}
           />
+          <View style={{ flexDirection: "row-reverse" }}>
+            <HeaderButton text="Atualizar" onClick={carregar} />
+          </View>
         </View>
+      </View>
+      <ScrollView>
+        <Text>{"\n"}</Text>
+        <Divider />
+        <Text>{"\n"}</Text>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 20 }} />
+          <ActivityIndicator />
         ) : itens.length === 0 ? (
-          <Text style={{ marginTop: 20 }}>Você ainda não tem amizades. Que tal adicionar alguém?</Text>
+          <Text>Você ainda não tem amizades. Que tal adicionar alguém?</Text>
         ) : (
           SECOES.map(({ status, titulo }) => {
             const lista = itens.filter((i) => i.status === status);
             if (lista.length === 0) return null;
             return (
-              <View key={status} style={{ marginTop: 16 }}>
-                <Text style={styles.secao}>{titulo}</Text>
+              <View key={status}>
+                <Text style={styles.subtitle}>{titulo}</Text>
+                <Text>{"\n"}</Text>
                 {lista.map((item) => (
-                  <View
-                    key={item.usuario.id}
-                    style={{
-                      gap: 12,
-                      marginTop: 12,
-                      padding: 16,
-                      borderRadius: 16,
-                      backgroundColor: Colors.branco,
-                      ...Sombras.leve,
-                    }}
-                  >
+                  <View key={item.usuario.id} style={{ flexDirection: "column", gap: 15 }}>
                     <UserCard
                       username={item.usuario.username}
                       nome={item.usuario.nome}
@@ -112,6 +110,8 @@ export default function Amizades() {
                         onClick={() => remover(item, `Desfazer a amizade com ${item.usuario.nome}?`)}
                       />
                     )}
+                    <Divider />
+                    <Text>{"\n"}</Text>
                   </View>
                 ))}
               </View>
@@ -119,6 +119,6 @@ export default function Amizades() {
           })
         )}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

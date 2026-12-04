@@ -1,11 +1,12 @@
-import { Colors } from "@/components/colors";
-import { ScreenHeader } from "@/components/screenHeader";
 import { GrupoCard } from "@/components/grupoCard";
 import { styles } from "@/components/styles";
+import { ContainerStyles } from "@/components/styles/containerStyles";
+import { HeaderStyles } from "@/components/styles/headerStyles";
 import { getRecommendedGroups } from "@/lib/databaseHandler";
-import { useFocusEffect } from "expo-router";
+import { Link, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Grupo } from "../interfaces/grupo";
 
 export default function GrupoSimilares() {
@@ -24,30 +25,34 @@ export default function GrupoSimilares() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader
-        titulo="Recomendações"
-        subtitulo="Grupos com interesses parecidos com os seus"
-        voltarPara="/(tabs)/grupos"
-      />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 16 }}>
+    <SafeAreaView style={ContainerStyles.normalContainer}>
+      <View style={HeaderStyles.header}>
+        <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/grupos"}>
+          ← Voltar
+        </Link>
+        <Text style={styles.title}>Grupos com interesses similares</Text>
+      </View>
+      <Text>{"\n"}</Text>
+      <ScrollView>
         {loading ? (
           <ActivityIndicator />
         ) : grupos.length === 0 ? (
           <Text>Nenhuma recomendação ainda. Adicione interesses ao seu perfil para ver grupos parecidos.</Text>
         ) : (
           grupos.map((grupo) => (
-            <GrupoCard
-              key={grupo.id}
-              nome={grupo.nome}
-              id={grupo.id}
-              descricao={grupo.descricao}
-              usuarioCriadorID={grupo.usuariocriadorid}
-              onChange={carregar}
-            />
+            <View key={grupo.id}>
+              <GrupoCard
+                nome={grupo.nome}
+                id={grupo.id}
+                descricao={grupo.descricao}
+                usuarioCriadorID={grupo.usuariocriadorid}
+                onChange={carregar}
+              />
+              <Text>{"\n"}</Text>
+            </View>
           ))
         )}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

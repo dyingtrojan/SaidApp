@@ -1,12 +1,9 @@
-import { Sombras } from "@/components/shadows";
-import { Colors } from "@/components/colors";
-import { ScreenHeader } from "@/components/screenHeader";
 import { Button } from "@/components/button";
 import { ContainerStyles } from "@/components/styles/containerStyles";
 import { banirUsuario, getAllUsers, podeModerar } from "@/lib/databaseHandler";
 import { aviso, confirmar } from "@/lib/dialogs";
 import { getUserID } from "@/lib/session";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { Usuarios } from "../interfaces/usuarios";
@@ -35,21 +32,24 @@ export default function ModeracaoUsuarios() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader titulo="Usuários" subtitulo="Remover contas que violam as regras" voltarPara="/(tabs)/perfil" />
-      <ScrollView contentContainerStyle={ContainerStyles.telaConteudo}>
+    <View style={ContainerStyles.centerContainer}>
+      <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/perfil"}>
+        ← Voltar
+      </Link>
+      <Text>{"\n"}</Text>
+      <ScrollView style={{ width: "100%" }}>
         {usuarios.map((usuario) => (
           <View
             key={usuario.id}
             style={{
-              padding: 16,
-              marginBottom: 12,
-              borderRadius: 16,
-              backgroundColor: Colors.branco,
-              ...Sombras.leve,
+              borderWidth: 1,
+              borderColor: "#666565",
+              borderRadius: 10,
+              padding: 10,
+              marginBottom: 10,
             }}
           >
-            <Text style={{ marginBottom: 12 }}>
+            <Text>
               {usuario.nome} (@{usuario.username})
             </Text>
             <Button text="Banir / Remover conta" onClick={() => banir(usuario)} />

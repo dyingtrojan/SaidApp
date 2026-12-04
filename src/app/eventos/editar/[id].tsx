@@ -1,9 +1,8 @@
-import { Colors } from "@/components/colors";
-import { ScreenHeader } from "@/components/screenHeader";
 import { Button } from "@/components/button";
 import { DateField } from "@/components/dateField";
 import { styles } from "@/components/styles";
 import { ContainerStyles } from "@/components/styles/containerStyles";
+import { HeaderStyles } from "@/components/styles/headerStyles";
 import {
   deleteEvent,
   editEvent,
@@ -13,7 +12,7 @@ import {
 import { dataValida } from "@/lib/datas";
 import { aviso, confirmar } from "@/lib/dialogs";
 import { getUserID } from "@/lib/session";
-import { router, useLocalSearchParams } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, Text, TextInput, View } from "react-native";
 import DropDownPicker from "react-native-dropdown-picker";
@@ -71,39 +70,43 @@ export default function EditarEvento() {
   if (!autorizado) return null;
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader titulo="Editar evento" voltarPara="/(tabs)/eventos" />
-      <ScrollView contentContainerStyle={ContainerStyles.telaConteudo} keyboardShouldPersistTaps="handled">
-        <View style={ContainerStyles.formContainer}>
-          <Text>Descrição</Text>
-          <TextInput
-            multiline
-            style={styles.multilineInput}
-            value={descricao}
-            onChangeText={setDescricao}
-            numberOfLines={4}
-            maxLength={200}
-          />
-          <View style={styles.espaco} />
-          <Text>Grupo do evento</Text>
-          <DropDownPicker
-            open={open}
-            value={grupoId}
-            items={itemsGrupos}
-            setOpen={setOpen}
-            setValue={setGrupoId}
-            setItems={setItemsGrupos}
-            listMode="SCROLLVIEW"
-            placeholder="Selecione um grupo"
-          />
-          <View style={styles.espaco} />
-          <Text>Data e hora</Text>
-          <DateField mode="datetime" value={dataHora} onChange={setDataHora} />
-          <View style={styles.espaco} />
-          <Button text="Alterar evento" onClick={salvar} />
-          <Button text="DELETAR EVENTO" onClick={apagar} />
+    <ScrollView contentContainerStyle={ContainerStyles.centerContainer} keyboardShouldPersistTaps="handled">
+      <View style={ContainerStyles.login}>
+        <View style={HeaderStyles.header}>
+          <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/eventos"}>
+            ← Voltar
+          </Link>
+          <Text>{"\n"}</Text>
         </View>
-      </ScrollView>
-    </View>
+        <Text>Descrição</Text>
+        <TextInput
+          multiline
+          style={styles.multilineInput}
+          value={descricao}
+          onChangeText={setDescricao}
+          numberOfLines={4}
+          maxLength={200}
+        />
+        <Text>{"\n"}</Text>
+        <Text>Grupo do evento</Text>
+        <DropDownPicker
+          open={open}
+          value={grupoId}
+          items={itemsGrupos}
+          setOpen={setOpen}
+          setValue={setGrupoId}
+          setItems={setItemsGrupos}
+          listMode="SCROLLVIEW"
+          placeholder="Selecione um grupo"
+        />
+        <Text>{"\n"}</Text>
+        <Text>Data e hora</Text>
+        <DateField mode="datetime" value={dataHora} onChange={setDataHora} />
+        <Text>{"\n"}</Text>
+        <Button text="Alterar evento" onClick={salvar} />
+        <Text>{"\n"}</Text>
+        <Button text="DELETAR EVENTO" onClick={apagar} />
+      </View>
+    </ScrollView>
   );
 }

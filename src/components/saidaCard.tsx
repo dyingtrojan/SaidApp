@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Button } from "./button";
 import { Colors } from "./colors";
-import { Sombras } from "./shadows";
 
 type SaidaCardProps = {
   id?: number;
@@ -49,7 +48,7 @@ export function SaidaCard(props: SaidaCardProps) {
           </Text>
         </View>
       </View>
-      {props.local.length > 0 && <Text style={{fontSize: 24}}>{props.local}</Text>}
+      {props.local.length > 0 && <Text>{props.local}</Text>}
       <Text>{props.grupo}</Text>
       {ehCriador && props.id != null && (
         <View style={{ alignSelf: "center" }}>
@@ -65,13 +64,13 @@ export function SaidaCard(props: SaidaCardProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.branco,
-    gap: 12,
+    borderColor: Colors.clay,
+    gap: 20,
+    borderWidth: 1,
     padding: 20,
-    borderRadius: 16,
+    borderRadius: 10,
     margin: 10,
     width: 300,
-    ...Sombras.leve,
   },
   topPart: {
     flexDirection: "row",
@@ -81,6 +80,7 @@ const styles = StyleSheet.create({
     fontFamily: "Quicksand_700Bold",
     textAlign: "left",
     fontSize: 24,
+    fontWeight: "bold",
   },
   dateBox: {
     backgroundColor: Colors.cream,
