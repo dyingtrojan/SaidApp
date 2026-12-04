@@ -1,11 +1,10 @@
-import { Colors } from "@/components/colors";
-import { ScreenHeader } from "@/components/screenHeader";
 import { Button } from "@/components/button";
 import { styles } from "@/components/styles";
 import { ContainerStyles } from "@/components/styles/containerStyles";
+import { HeaderStyles } from "@/components/styles/headerStyles";
 import { criarGrupo } from "@/lib/databaseHandler";
 import { aviso } from "@/lib/dialogs";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, TextInput, View } from "react-native";
 
@@ -21,26 +20,31 @@ export default function CriarGrupoPage() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader titulo="Novo grupo" subtitulo="Reúna gente com os mesmos interesses" voltarPara="/(tabs)/grupos" />
-      <ScrollView contentContainerStyle={ContainerStyles.telaConteudo} keyboardShouldPersistTaps="handled">
-        <View style={ContainerStyles.formContainer}>
-          <Text>Nome do grupo</Text>
-          <TextInput value={nome} onChangeText={setNome} style={styles.input} maxLength={60} />
-          <View style={styles.espaco} />
-          <Text>Descrição do grupo</Text>
-          <TextInput
-            value={descricao}
-            onChangeText={setDescricao}
-            style={styles.multilineInput}
-            multiline
-            numberOfLines={4}
-            maxLength={200}
-          />
-          <View style={styles.espaco} />
-          <Button text="Criar Grupo" onClick={criar} />
+    <ScrollView contentContainerStyle={ContainerStyles.centerContainer} keyboardShouldPersistTaps="handled">
+      <View style={ContainerStyles.login}>
+        <View style={HeaderStyles.header}>
+          <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/grupos"}>
+            ← Voltar
+          </Link>
+          <Text>{"\n"}</Text>
         </View>
-      </ScrollView>
-    </View>
+        <Text style={styles.title}>Novo grupo</Text>
+        <Text>{"\n"}</Text>
+        <Text>Nome do grupo</Text>
+        <TextInput value={nome} onChangeText={setNome} style={styles.input} maxLength={60} />
+        <Text>{"\n"}</Text>
+        <Text>Descrição do grupo</Text>
+        <TextInput
+          value={descricao}
+          onChangeText={setDescricao}
+          style={styles.multilineInput}
+          multiline
+          numberOfLines={4}
+          maxLength={200}
+        />
+        <Text>{"\n"}</Text>
+        <Button text="Criar Grupo" onClick={criar} />
+      </View>
+    </ScrollView>
   );
 }

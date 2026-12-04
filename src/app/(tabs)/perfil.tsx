@@ -1,8 +1,9 @@
 import { Colors } from "@/components/colors";
 import { HeaderButton } from "@/components/headerButton";
 import { NotApparentButton } from "@/components/notApparentButton";
-import { Sombras } from "@/components/shadows";
 import { styles } from "@/components/styles";
+import { ContainerStyles } from "@/components/styles/containerStyles";
+import { HeaderStyles } from "@/components/styles/headerStyles";
 import {
   getAvatarUrl,
   getInterestsOfUser,
@@ -11,8 +12,8 @@ import {
 } from "@/lib/databaseHandler";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Image, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { logOut } from "../auth/authContext";
 import { Interesse } from "../interfaces/interesse";
 import { Usuarios } from "../interfaces/usuarios";
@@ -20,7 +21,6 @@ import { Usuarios } from "../interfaces/usuarios";
 const defaultProfilePicture = require("@/assets/images/default_profile_picture.png");
 
 export default function Perfil() {
-  const insets = useSafeAreaInsets();
   const [data, setData] = useState<Usuarios | null>(null);
   const [interesses, setInteresses] = useState<Interesse[]>([]);
   const [moderador, setModerador] = useState(false);
@@ -50,99 +50,44 @@ export default function Perfil() {
   const foto = getAvatarUrl(data?.fotoperfil);
 
   return (
-    <ScrollView style={{ backgroundColor: Colors.light }} contentContainerStyle={{ paddingBottom: 40 }}>
-      <View style={[local.hero, { paddingTop: insets.top + 24 }]}>
-        <Image source={foto ? { uri: foto } : defaultProfilePicture} style={local.avatar} />
-        <Text style={local.nome}>{data?.nome}</Text>
-        <Text style={local.username}>@{data?.username}</Text>
-        <View style={local.botoes}>
-          <HeaderButton variant="claro" icon="create-outline" text="Editar perfil" onClick={() => router.push("/perfil/editar")} />
-          {moderador && (
-            <HeaderButton variant="claro" icon="shield-checkmark-outline" text="Moderação" onClick={() => router.push("/admin/perfil")} />
-          )}
-          <HeaderButton variant="claro" icon="log-out-outline" text="Sair" onClick={logOut} />
-        </View>
-      </View>
-
-      <View style={local.cartao}>
-        <Text style={styles.secao}>Interesses</Text>
-        {interesses.length === 0 ? (
-          <Text style={{ marginTop: 8 }}>Você ainda não escolheu interesses.</Text>
-        ) : (
-          <View style={local.chips}>
-            {interesses.map((interesse) => (
-              <Text key={interesse.id} style={local.chip}>
-                {interesse.nome}
-              </Text>
-            ))}
+    <ScrollView>
+      <SafeAreaView style={ContainerStyles.normalContainer}>
+        <View style={HeaderStyles.trueHeader}>
+          <View>
+            <Image
+              source={foto ? { uri: foto } : defaultProfilePicture}
+              style={{ width: 100, height: 100, borderRadius: 50, borderColor: Colors.light, borderWidth: 2 }}
+            />
+            <Text style={styles.title}>{data?.nome}</Text>
+            <Text style={styles.subtitle}>@{data?.username}</Text>
+            <Text>{"\n"}</Text>
+            <View style={styles.buttonProfileEdit}>
+              <HeaderButton
+                text="Editar perfil"
+                onClick={() => router.push("/perfil/editar")}
+              />
+              {moderador && (
+                <HeaderButton text="Moderação" onClick={() => router.push("/admin/perfil")} />
+              )}
+              <HeaderButton text="Sair" onClick={logOut} />
+            </View>
           </View>
-        )}
-        <View style={{ height: 16 }} />
-        <NotApparentButton text="Adicionar interesse" onClick={() => router.push("/perfil/interesses")} />
-      </View>
+        </View>
+
+        <View style={{ flex: 5, padding: 20 }}>
+          <Text style={styles.subtitle}>Interesses</Text>
+          {interesses.length === 0 ? (
+            <Text>Você ainda não escolheu interesses.</Text>
+          ) : (
+            interesses.map((interesse) => <Text key={interesse.id}>· {interesse.nome}</Text>)
+          )}
+          <Text>{"\n"}</Text>
+          <NotApparentButton
+            text="Adicionar interesse"
+            onClick={() => router.push("/perfil/interesses")}
+          />
+        </View>
+      </SafeAreaView>
     </ScrollView>
   );
 }
-
-const local = StyleSheet.create({
-  hero: {
-    backgroundColor: Colors.darkTeal,
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingBottom: 28,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    zIndex: 10,
-    ...Sombras.media,
-  },
-  avatar: {
-    width: 110,
-    height: 110,
-    borderRadius: 55,
-    borderWidth: 3,
-    borderColor: Colors.branco,
-    backgroundColor: Colors.branco,
-    ...Sombras.forte,
-  },
-  nome: {
-    marginTop: 12,
-    color: Colors.branco,
-    fontSize: 28,
-    fontFamily: "Quicksand_700Bold",
-    textAlign: "center",
-  },
-  username: {
-    color: Colors.cream,
-    fontSize: 16,
-    fontFamily: "Quicksand_400Regular",
-  },
-  botoes: {
-    marginTop: 16,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    gap: 10,
-  },
-  cartao: {
-    margin: 16,
-    padding: 20,
-    borderRadius: 16,
-    backgroundColor: Colors.branco,
-    ...Sombras.leve,
-  },
-  chips: {
-    marginTop: 12,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  chip: {
-    backgroundColor: Colors.cream,
-    color: Colors.darkTeal,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    overflow: "hidden",
-    fontFamily: "Quicksand_600SemiBold",
-  },
-});

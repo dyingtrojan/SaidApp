@@ -1,9 +1,8 @@
-import { Colors } from "@/components/colors";
-import { ScreenHeader } from "@/components/screenHeader";
 import { Button } from "@/components/button";
 import { DateField } from "@/components/dateField";
 import { styles } from "@/components/styles";
 import { ContainerStyles } from "@/components/styles/containerStyles";
+import { HeaderStyles } from "@/components/styles/headerStyles";
 import {
   EditUser,
   getAvatarUrl,
@@ -14,7 +13,7 @@ import { deISOData } from "@/lib/datas";
 import { aviso } from "@/lib/dialogs";
 import { getUserID } from "@/lib/session";
 import * as ImagePicker from "expo-image-picker";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, ScrollView, Text, TextInput, View } from "react-native";
 
@@ -94,40 +93,44 @@ export default function EditarPerfil() {
   const imagem = novaFotoUri ?? fotoAtual;
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader titulo="Editar perfil" voltarPara="/(tabs)/perfil" />
-      <ScrollView contentContainerStyle={ContainerStyles.telaConteudo} keyboardShouldPersistTaps="handled">
-        <View style={ContainerStyles.formContainer}>
-          <Image
-            source={imagem ? { uri: imagem } : defaultProfilePicture}
-            style={{ width: 110, height: 110, borderRadius: 55, borderWidth: 3, borderColor: Colors.cream }}
-          />
-          <View style={styles.espaco} />
-          <Button text="Alterar foto de perfil" onClick={escolherImagem} />
-          <Text>Nome</Text>
-          <TextInput style={styles.input} value={newName} onChangeText={setNewName} />
-          <View style={styles.espaco} />
-          <Text>Nome de usuário</Text>
-          <TextInput
-            style={styles.input}
-            value={newUserName}
-            onChangeText={setNewUserName}
-            autoCapitalize="none"
-          />
-          <View style={styles.espaco} />
-          <Text>Data de nascimento</Text>
-          <DateField
-            value={dataNasc}
-            onChange={(d) => {
-              setDataNasc(d);
-              setDataAlterada(true);
-            }}
-            maximumDate={new Date()}
-          />
-          <View style={styles.espaco} />
-          <Button text="Salvar alterações" onClick={salvar} />
+    <ScrollView contentContainerStyle={ContainerStyles.centerContainer} keyboardShouldPersistTaps="handled">
+      <View style={ContainerStyles.login}>
+        <View style={HeaderStyles.header}>
+          <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/perfil"}>
+            ← Voltar
+          </Link>
+          <Text>{"\n"}</Text>
         </View>
-      </ScrollView>
-    </View>
+        <Text>Nome</Text>
+        <TextInput style={styles.input} value={newName} onChangeText={setNewName} />
+        <Text>{"\n"}</Text>
+        <Text>Nome de Usuario</Text>
+        <TextInput
+          style={styles.input}
+          value={newUserName}
+          onChangeText={setNewUserName}
+          autoCapitalize="none"
+        />
+        <Text>{"\n"}</Text>
+        <Text>Foto de perfil</Text>
+        <Image
+          source={imagem ? { uri: imagem } : defaultProfilePicture}
+          style={{ width: 100, height: 100, borderRadius: 50 }}
+        />
+        <Button text="Altere sua foto de perfil aqui" onClick={escolherImagem} />
+        <Text>{"\n"}</Text>
+        <Text>Data de nascimento</Text>
+        <DateField
+          value={dataNasc}
+          onChange={(d) => {
+            setDataNasc(d);
+            setDataAlterada(true);
+          }}
+          maximumDate={new Date()}
+        />
+        <Text>{"\n"}</Text>
+        <Button text="Alterar perfil" onClick={salvar} />
+      </View>
+    </ScrollView>
   );
 }

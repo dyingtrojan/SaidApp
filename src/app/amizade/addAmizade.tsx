@@ -1,15 +1,15 @@
-import { Sombras } from "@/components/shadows";
-import { Colors } from "@/components/colors";
-import { ScreenHeader } from "@/components/screenHeader";
 import { Button } from "@/components/button";
 import { styles } from "@/components/styles";
+import { ContainerStyles } from "@/components/styles/containerStyles";
+import { HeaderStyles } from "@/components/styles/headerStyles";
 import { UserCard } from "@/components/userCard";
 import { addFriendship, getUserByHandle, getUserFriendship } from "@/lib/databaseHandler";
 import { aviso } from "@/lib/dialogs";
 import { getUserID } from "@/lib/session";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Usuarios } from "../interfaces/usuarios";
 
 async function buscarUsuarios(handle: string): Promise<Usuarios[]> {
@@ -55,23 +55,25 @@ export default function AddAmizade() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader
-        titulo="Adicionar amizade"
-        subtitulo="Busque pelo nome de usuário"
-        voltarPara="/(tabs)/amizades"
-      />
-      <View style={{ padding: 16, paddingBottom: 0 }}>
+    <SafeAreaView style={ContainerStyles.normalContainer}>
+      <View style={HeaderStyles.header}>
+        <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/amizades"}>
+          ← Voltar
+        </Link>
+        <Text style={styles.title}>Amizades</Text>
+      </View>
+      <View style={{ flexDirection: "row" }}>
         <TextInput
-          style={[styles.input, { backgroundColor: Colors.branco }]}
-          placeholder="Digite o nome de usuário (@nome_de_usuario)"
+          style={styles.input}
+          placeholder="Digite o nome de usuario (@nome_de_usuario)"
           value={busca}
           placeholderTextColor={"#b4b0b0"}
           onChangeText={setBusca}
           autoCapitalize="none"
         />
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+      <Text>{"\n"}</Text>
+      <ScrollView keyboardShouldPersistTaps="handled">
         {buscando && <ActivityIndicator />}
         {usuarios.map((usuario) => (
           <View
@@ -80,13 +82,7 @@ export default function AddAmizade() {
               flexDirection: "row",
               flexWrap: "wrap",
               alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-              marginBottom: 12,
-              padding: 14,
-              borderRadius: 16,
-              backgroundColor: Colors.branco,
-              ...Sombras.leve,
+              width: "100%",
             }}
           >
             <UserCard
@@ -95,13 +91,15 @@ export default function AddAmizade() {
               username={usuario.username}
               fotoperfil={usuario.fotoperfil}
             />
-            <Button text="Pedir solicitação" onClick={() => pedir(usuario)} />
+            <View style={{ flex: 1, alignItems: "flex-end" }}>
+              <Button text="Pedir solicitação" onClick={() => pedir(usuario)} />
+            </View>
           </View>
         ))}
         {!buscando && busca.trim() !== "" && usuarios.length === 0 && (
           <Text>Ninguém encontrado.</Text>
         )}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

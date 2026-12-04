@@ -1,5 +1,3 @@
-import { Sombras } from "@/components/shadows";
-import { ScreenHeader } from "@/components/screenHeader";
 import { Button } from "@/components/button";
 import { Colors } from "@/components/colors";
 import { DateField } from "@/components/dateField";
@@ -13,10 +11,11 @@ import { dataValida } from "@/lib/datas";
 import { aviso } from "@/lib/dialogs";
 import { getUserID } from "@/lib/session";
 import { buscarPOI } from "@/lib/searchPoi";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import DropDownPicker from "react-native-dropdown-picker";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export type { Posicao };
 
@@ -92,87 +91,89 @@ export default function CriarEvento() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader
-        titulo="Novo evento"
-        subtitulo="Escolha o local no mapa (opcional)"
-        voltarPara="/(tabs)/eventos"
-      />
-      <View style={{ flex: 1, margin: 12, borderRadius: 16, backgroundColor: Colors.branco, ...Sombras.leve }}>
-        <View style={{ flex: 1, borderRadius: 16, overflow: "hidden", justifyContent: "center" }}>
-          {erro ? (
-            <Text style={{ padding: 16 }}>{erro}. Você ainda pode criar o evento sem local.</Text>
-          ) : coords ? (
-            <Mapa coords={coords} aoSelecionar={selecionarPonto} />
-          ) : (
-            <ActivityIndicator />
-          )}
-        </View>
-      </View>
-
+    <SafeAreaView style={ContainerStyles.normalContainer}>
       <View style={{ flex: 1 }}>
+        <Link style={{ paddingTop: 10, fontWeight: "500", fontSize: 20 }} href={"/(tabs)/eventos"}>
+          ← Voltar
+        </Link>
+        <Text style={{ fontSize: 32, fontFamily: "Quicksand_400Regular", fontWeight: "bold" }}>
+          Criação de evento
+        </Text>
+        {erro ? (
+          <Text>{erro}. Você ainda pode criar o evento sem local.</Text>
+        ) : coords ? (
+          <Mapa coords={coords} aoSelecionar={selecionarPonto} />
+        ) : (
+          <ActivityIndicator style={{ flex: 1 }} />
+        )}
+        <Text
+          style={{ fontSize: 11, padding: 4 }}
+          onPress={() => Linking.openURL("https://www.openstreetmap.org/copyright")}
+        >
+          © OpenStreetMap contributors
+        </Text>
+      </View>
+      <View style={{ flex: 1, padding: 1 }}>
         {buscando && <ActivityIndicator />}
         {nomesPOI.map((n) => (
           <Pressable key={n} onPress={() => setLocalNome(n)}>
-            <Text style={{ paddingHorizontal: 16, paddingVertical: 8 }}>📍 {n}</Text>
+            <Text style={{ padding: 10 }}>📍 {n}</Text>
           </Pressable>
         ))}
-        <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-          <View style={ContainerStyles.formContainer}>
-            <Text>Descrição do evento</Text>
-            <TextInput
-              value={descricao}
-              onChangeText={setDescricao}
-              style={styles.multilineInput}
-              multiline
-              numberOfLines={4}
-              maxLength={200}
-            />
-            <View style={styles.espaco} />
-            <Text>Grupo do evento</Text>
-            <DropDownPicker
-              open={open}
-              value={grupoId}
-              items={itemsGrupos}
-              setOpen={setOpen}
-              setValue={setGrupoId}
-              setItems={setItemsGrupos}
-              listMode="SCROLLVIEW"
-              placeholder="Selecione um grupo"
-            />
-            <View style={styles.espaco} />
-
-            <Text>Local do evento</Text>
-            {!mostrarLocal ? (
-              <Text style={{ color: Colors.darkTeal }}>
-                Toque no mapa para escolher um local (opcional).
-              </Text>
-            ) : (
-              <View style={{ width: "100%", marginTop: 10 }}>
-                <Text>Nome do local</Text>
-                <TextInput value={localNome} onChangeText={setLocalNome} style={styles.input} />
-                <View style={styles.espaco} />
-                <Text>Descrição</Text>
-                <TextInput
-                  value={localDescricao}
-                  onChangeText={setLocalDescricao}
-                  style={styles.multilineInput}
-                  multiline
-                  numberOfLines={3}
-                  maxLength={200}
-                />
-                <View style={styles.espaco} />
-                <Button text="Remover local" onClick={() => setMostrarLocal(false)} />
-              </View>
-            )}
-
+        <Text>{"\n"}</Text>
+        <ScrollView contentContainerStyle={ContainerStyles.formContainer} keyboardShouldPersistTaps="handled">
+          <Text>Descrição do evento</Text>
+          <TextInput
+            value={descricao}
+            onChangeText={setDescricao}
+            style={styles.multilineInput}
+            multiline
+            numberOfLines={4}
+            maxLength={200}
+          />
+          <Text>{"\n"}</Text>
+          <Text>Grupo do evento</Text>
+          <DropDownPicker
+            open={open}
+            value={grupoId}
+            items={itemsGrupos}
+            setOpen={setOpen}
+            setValue={setGrupoId}
+            setItems={setItemsGrupos}
+            listMode="SCROLLVIEW"
+            placeholder="Selecione um grupo"
+          />
+          <Text>{"\n"}</Text>
+          <Text>Local do evento</Text>
+          {!mostrarLocal ? (
+            <Text>Toque no mapa para escolher um local (opcional).</Text>
+          ) : (
+            <View style={{ width: "100%", marginTop: 10 }}>
+              <Text>Nome do local</Text>
+              <TextInput value={localNome} onChangeText={setLocalNome} style={styles.input} />
+              <Text>{"\n"}</Text>
+              <Text>Descrição</Text>
+              <TextInput
+                value={localDescricao}
+                onChangeText={setLocalDescricao}
+                style={styles.multilineInput}
+                multiline
+                numberOfLines={3}
+                maxLength={200}
+              />
+              <Text>{"\n"}</Text>
+              <Button text="Remover local" onClick={() => setMostrarLocal(false)} />
+            </View>
+          )}
+          <View>
+            <Text>{"\n"}</Text>
             <Text>Data e hora</Text>
             <DateField mode="datetime" value={dataHora} onChange={setDataHora} minimumDate={new Date()} />
-            <View style={styles.espaco} />
-            <Button text="Criar evento" onClick={criar} />
           </View>
+          <Text>{"\n"}</Text>
+          <Button text="Criar evento" onClick={criar} />
         </ScrollView>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }

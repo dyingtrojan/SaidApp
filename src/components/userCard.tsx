@@ -14,13 +14,13 @@ const defaultProfilePicture = require("@/assets/images/default_profile_picture.p
 export function UserCard(props: UserCardProps) {
   const url = getAvatarUrl(props.fotoperfil);
   return (
-    <View style={{ flexDirection: "row", alignItems: "center" }}>
+    <View style={{ flexDirection: "row" }}>
       <Image
         source={url ? { uri: url } : defaultProfilePicture}
         style={{
           width: 50,
           height: 50,
-          borderRadius: 25,
+          borderRadius: 50,
           borderColor: "black",
           borderWidth: 1,
         }}

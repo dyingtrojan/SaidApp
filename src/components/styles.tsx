@@ -46,20 +46,18 @@ export const styles = StyleSheet.create({
   
   title: {
     fontSize: 45,
-    fontFamily: "Quicksand_700Bold",
+    fontFamily: "Quicksand_400Regular",
+    fontWeight: "bold",
   },
   subtitle: {
     fontSize: 32,
     fontFamily: "Quicksand_700Bold",
-  },
-  secao: {
-    fontSize: 22,
-    fontFamily: "Quicksand_700Bold",
-    color: Colors.darkTeal,
+    fontWeight: "semibold",
   },
   subtitle2: {
     fontSize: 16,
     fontFamily: "Quicksand_400Regular",
+    fontWeight: "condensed",
     color: "#303030",
   },
   buttons: {
@@ -73,13 +71,15 @@ export const styles = StyleSheet.create({
   },
   titleScreenText_part1: {
     fontSize: 45,
-    fontFamily: "Quicksand_700Bold",
-    color: Colors.darkTeal,
+    fontFamily: "Quicksand_400Regular",
+    fontWeight: "bold",
+    color: Colors.darkTeal
   },
   titleScreenText_part2: {
     fontSize: 45,
-    fontFamily: "Quicksand_700Bold",
-    color: Colors.carrotOrange,
+    fontFamily: "Quicksand_400Regular",
+    fontWeight: "bold",
+    color: Colors.carrotOrange
   },
   espaco: {
     height: 16,

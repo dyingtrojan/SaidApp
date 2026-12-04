@@ -1,11 +1,11 @@
-import { Colors } from "@/components/colors";
 import { HeaderButton } from "@/components/headerButton";
 import { SaidaCard } from "@/components/saidaCard";
-import { ScreenHeader } from "@/components/screenHeader";
+import { ContainerStyles } from "@/components/styles/containerStyles";
 import { getUpcomingEventsOfUser } from "@/lib/databaseHandler";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Evento } from "../interfaces/evento";
 
 export default function Eventos() {
@@ -27,30 +27,41 @@ export default function Eventos() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader titulo="Eventos" subtitulo="As próximas saídas dos seus grupos" />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, alignItems: "center", gap: 10 }}>
-        <View style={{ alignSelf: "flex-start" }}>
-          <HeaderButton variant="primario" icon="add" text="Criar evento" onClick={() => router.push("/eventos/criar")} />
-        </View>
-        {loading ? (
-          <ActivityIndicator />
-        ) : eventos.length === 0 ? (
-          <Text>Nenhum evento marcado ainda.</Text>
-        ) : (
-          eventos.map((evento) => (
-            <SaidaCard
-              key={evento.id}
-              id={evento.id}
-              titulo={evento.descricao}
-              local={evento.local ?? "Local não definido"}
-              data={evento.datahora}
-              grupo={evento.grupo?.nome ?? ""}
-              usuarioCriadorID={evento.usuariocriadorid}
-            />
-          ))
-        )}
-      </ScrollView>
-    </View>
+    <SafeAreaView style={ContainerStyles.normalContainer}>
+      <View style={ContainerStyles.centerContainer}>
+        <HeaderButton
+          text="Criar evento"
+          onClick={() => router.push("/eventos/criar")}
+        />
+        <ScrollView style={style.gap} contentContainerStyle={{ alignItems: "center", gap: 10 }}>
+          {loading ? (
+            <ActivityIndicator />
+          ) : eventos.length === 0 ? (
+            <Text>Nenhum evento marcado ainda.</Text>
+          ) : (
+            eventos.map((evento) => (
+              <SaidaCard
+                key={evento.id}
+                id={evento.id}
+                titulo={evento.descricao}
+                local={evento.local ?? "Local não definido"}
+                data={evento.datahora}
+                grupo={evento.grupo?.nome ?? ""}
+                usuarioCriadorID={evento.usuariocriadorid}
+              />
+            ))
+          )}
+        </ScrollView>
+      </View>
+    </SafeAreaView>
   );
 }
+
+const style = StyleSheet.create({
+  gap: {
+    flex: 1,
+    flexDirection: "column",
+    width: "100%",
+    overflow: "scroll",
+  },
+});

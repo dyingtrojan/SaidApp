@@ -12,7 +12,6 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Button } from "./button";
 import { Colors } from "./colors";
-import { Sombras } from "./shadows";
 import { styles } from "./styles";
 
 type GrupoCardProps = {
@@ -99,10 +98,10 @@ const style = StyleSheet.create({
   grupoCard: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: Colors.branco,
-    borderRadius: 16,
+    borderColor: Colors.cream,
+    borderWidth: 1,
+    borderRadius: 10,
     padding: 20,
-    ...Sombras.leve,
   },
   espaco: {
     marginTop: 12,

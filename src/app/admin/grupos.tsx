@@ -1,13 +1,9 @@
 import { Button } from "@/components/button";
-import { Colors } from "@/components/colors";
-import { ScreenHeader } from "@/components/screenHeader";
-import { Sombras } from "@/components/shadows";
-import { styles } from "@/components/styles";
 import { ContainerStyles } from "@/components/styles/containerStyles";
 import { deleteGroup, getAllGroups, isAdministrador } from "@/lib/databaseHandler";
 import { aviso, confirmar } from "@/lib/dialogs";
 import { getUserID } from "@/lib/session";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { Grupo } from "../interfaces/grupo";
@@ -37,9 +33,12 @@ export default function AdminGrupos() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader titulo="Grupos" subtitulo="Remover grupos da plataforma" voltarPara="/(tabs)/perfil" />
-      <ScrollView contentContainerStyle={ContainerStyles.telaConteudo}>
+    <View style={ContainerStyles.centerContainer}>
+      <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/perfil"}>
+        ← Voltar
+      </Link>
+      <Text>{"\n"}</Text>
+      <ScrollView style={{ width: "100%" }}>
         {loading ? (
           <ActivityIndicator />
         ) : grupos.length === 0 ? (
@@ -49,15 +48,15 @@ export default function AdminGrupos() {
             <View
               key={grupo.id}
               style={{
-                padding: 16,
-                marginBottom: 12,
-                borderRadius: 16,
-                backgroundColor: Colors.branco,
-                ...Sombras.leve,
+                borderWidth: 1,
+                borderColor: "#666565",
+                borderRadius: 10,
+                padding: 10,
+                marginBottom: 10,
               }}
             >
-              <Text style={styles.secao}>{grupo.nome}</Text>
-              {!!grupo.descricao && <Text style={{ marginVertical: 8 }}>{grupo.descricao}</Text>}
+              <Text>{grupo.nome}</Text>
+              {!!grupo.descricao && <Text>{grupo.descricao}</Text>}
               <Button text="Deletar grupo" onClick={() => apagar(grupo)} />
             </View>
           ))

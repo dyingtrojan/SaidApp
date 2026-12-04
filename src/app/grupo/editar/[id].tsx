@@ -1,8 +1,7 @@
-import { Colors } from "@/components/colors";
-import { ScreenHeader } from "@/components/screenHeader";
 import { Button } from "@/components/button";
 import { styles } from "@/components/styles";
 import { ContainerStyles } from "@/components/styles/containerStyles";
+import { HeaderStyles } from "@/components/styles/headerStyles";
 import {
   addInterestsToGroup,
   deleteGroup,
@@ -13,7 +12,7 @@ import {
 } from "@/lib/databaseHandler";
 import { aviso, confirmar } from "@/lib/dialogs";
 import { getUserID } from "@/lib/session";
-import { router, useLocalSearchParams } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, Text, TextInput, View } from "react-native";
 import DropDownPicker from "react-native-dropdown-picker";
@@ -80,42 +79,46 @@ export default function EditarGrupo() {
   if (!autorizado) return null;
 
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.light }}>
-      <ScreenHeader titulo="Editar grupo" voltarPara="/(tabs)/grupos" />
-      <ScrollView contentContainerStyle={ContainerStyles.telaConteudo} keyboardShouldPersistTaps="handled">
-        <View style={ContainerStyles.formContainer}>
-          <Text>Nome</Text>
-          <TextInput style={styles.input} value={nome} onChangeText={setNome} maxLength={60} />
-          <View style={styles.espaco} />
-          <Text>Descrição</Text>
-          <TextInput
-            multiline
-            style={styles.multilineInput}
-            value={descricao}
-            onChangeText={setDescricao}
-            numberOfLines={4}
-            maxLength={200}
-          />
-          <View style={styles.espaco} />
-          <Text>Interesses do grupo</Text>
-          <DropDownPicker
-            multiple
-            min={0}
-            max={20}
-            open={open}
-            value={value}
-            items={items}
-            setOpen={setOpen}
-            setValue={setValue}
-            setItems={setItems}
-            listMode="SCROLLVIEW"
-            placeholder="Selecione interesses"
-          />
-          <View style={styles.espaco} />
-          <Button text="Alterar grupo" onClick={salvar} />
-          <Button text="DELETAR GRUPO" onClick={apagar} />
+    <ScrollView contentContainerStyle={ContainerStyles.centerContainer} keyboardShouldPersistTaps="handled">
+      <View style={ContainerStyles.login}>
+        <View style={HeaderStyles.header}>
+          <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/grupos"}>
+            ← Voltar
+          </Link>
+          <Text>{"\n"}</Text>
         </View>
-      </ScrollView>
-    </View>
+        <Text>Nome</Text>
+        <TextInput style={styles.input} value={nome} onChangeText={setNome} maxLength={60} />
+        <Text>{"\n"}</Text>
+        <Text>Descrição</Text>
+        <TextInput
+          multiline
+          style={styles.multilineInput}
+          value={descricao}
+          onChangeText={setDescricao}
+          numberOfLines={4}
+          maxLength={200}
+        />
+        <Text>{"\n"}</Text>
+        <Text>Interesses do grupo</Text>
+        <DropDownPicker
+          multiple
+          min={0}
+          max={20}
+          open={open}
+          value={value}
+          items={items}
+          setOpen={setOpen}
+          setValue={setValue}
+          setItems={setItems}
+          listMode="SCROLLVIEW"
+          placeholder="Selecione interesses"
+        />
+        <Text>{"\n"}</Text>
+        <Button text="Alterar grupo" onClick={salvar} />
+        <Text>{"\n"}</Text>
+        <Button text="DELETAR GRUPO" onClick={apagar} />
+      </View>
+    </ScrollView>
   );
 }
