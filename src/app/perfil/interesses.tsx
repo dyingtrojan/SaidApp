@@ -1,71 +1,110 @@
+import { Colors } from "@/components/colors";
+import { ScreenHeader } from "@/components/screenHeader";
+import { Button } from "@/components/button";
 import { SelectItem } from "@/components/selectItem";
 import { styles } from "@/components/styles";
-import { getAllInterests, getInterestsWithName } from "@/lib/databaseHandler";
-import { Link, router } from "expo-router";
+import {
+  addInterestOfUser,
+  deleteInterestOfUser,
+  getAllInterests,
+  getInterestsWithName,
+  getUserInterestIds,
+} from "@/lib/databaseHandler";
+import { aviso } from "@/lib/dialogs";
+import { getUserID } from "@/lib/session";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, TextInput, View } from "react-native";
 import { Interesse } from "../interfaces/interesse";
-import { HeaderStyles } from "@/components/styles/headerStyles";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { ContainerStyles } from "@/components/styles/containerStyles";
-import { Button } from "@/components/button";
-
-
-async function getInterests(name: string) {
-  if (name == "") return [];
-  const res = await getInterestsWithName(name);
-  const interSearch = res.data as Interesse[];
-  return interSearch
-}
 
 export default function InteressesPages() {
-  const [interestsSearched, setInteresseSearched] = useState("")
-  const [interestsFound, setInterestsFound] = useState<Interesse[]>([])
-  const [interesses, setInteresses] = useState<Interesse[]>([]);
+  const [busca, setBusca] = useState("");
+  const [encontrados, setEncontrados] = useState<Interesse[]>([]);
+  const [selecionados, setSelecionados] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
 
+  
   useEffect(() => {
-    async function fetchData() {
-      const result = await getAllInterests();
-      if (result.data) {
-        setInteresses(result.data);
-      }
-      setLoading(false);
-    }
-    fetchData();
+    (async () => {
+      const ids = await getUserInterestIds(await getUserID());
+      setSelecionados(new Set(ids));
+    })();
   }, []);
+
+  
+  useEffect(() => {
+    let ativo = true;
+    const termo = busca.trim();
+    const t = setTimeout(async () => {
+      const res = termo ? await getInterestsWithName(termo) : await getAllInterests();
+      if (!ativo) return;
+      setEncontrados(res.data ?? []);
+      setLoading(false);
+    }, 250);
+    return () => {
+      ativo = false;
+      clearTimeout(t);
+    };
+  }, [busca]);
+
+  async function alternar(interesse: Interesse) {
+    const tinha = selecionados.has(interesse.id);
+    
+    setSelecionados((s) => {
+      const n = new Set(s);
+      tinha ? n.delete(interesse.id) : n.add(interesse.id);
+      return n;
+    });
+    const res = tinha
+      ? await deleteInterestOfUser(interesse.id)
+      : await addInterestOfUser(interesse.id);
+    if (!res.success) {
+      aviso("Não foi possível atualizar o interesse.");
+      setSelecionados((s) => {
+        const n = new Set(s);
+        tinha ? n.add(interesse.id) : n.delete(interesse.id);
+        return n;
+      });
+    }
+  }
+
   return (
-    <SafeAreaView style={ContainerStyles.normalContainer}>
-      <View style={HeaderStyles.header}>
-        <Link style={{ fontWeight: "500", fontSize: 20 }} href={"/(tabs)/perfil"}>
-          ← Voltar
-        </Link>
-        <View style={{ flexDirection: "row" }}>
-          <Text style={styles.title}>Interesses</Text>
-        </View>
-      </View>
-      <View style={{ flexDirection: "row" }}>
-        <TextInput style={styles.input}
+    <View style={{ flex: 1, backgroundColor: Colors.light }}>
+      <ScreenHeader
+        titulo="Interesses"
+        subtitulo="Toque para marcar ou desmarcar"
+        voltarPara="/(tabs)/perfil"
+      />
+      <View style={{ padding: 16, paddingBottom: 0 }}>
+        <TextInput
+          style={[styles.input, { backgroundColor: Colors.branco }]}
           placeholder="Digite o nome do seu interesse (Música)"
-          defaultValue={interestsSearched}
-          onChangeText={async (interesse) =>
-            setInterestsFound(await getInterests(interesse))
-          }
+          value={busca}
+          onChangeText={setBusca}
           placeholderTextColor={"#9d9d9d"}
-        ></TextInput>
-        <Text>{"\n"}</Text>
+        />
       </View>
-      <ScrollView>
-        {interestsFound.map((interesse) => (
-          <View key={interesse.id} style={{ flexDirection: "row", width: "100%" }}>
-            <SelectItem key={interesse.id}
-              id={interesse.id}
-              text={interesse.nome} />
-          </View>
-        ))}
-        <Text>{"\n"}</Text>
-        <Button text="Criar interesse" onClick={() => router.replace("/perfil/criarInteresse")} />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+      >
+        {loading ? (
+          <ActivityIndicator style={{ marginTop: 16 }} />
+        ) : encontrados.length === 0 ? (
+          <Text style={{ marginTop: 16 }}>Nenhum interesse encontrado. Que tal criar um?</Text>
+        ) : (
+          encontrados.map((interesse) => (
+            <SelectItem
+              key={interesse.id}
+              text={interesse.nome}
+              selected={selecionados.has(interesse.id)}
+              onToggle={() => alternar(interesse)}
+            />
+          ))
+        )}
+        <View style={styles.espaco} />
+        <Button text="Criar interesse" onClick={() => router.push("/perfil/criarInteresse")} />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

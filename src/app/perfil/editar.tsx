@@ -1,175 +1,133 @@
+import { Colors } from "@/components/colors";
+import { ScreenHeader } from "@/components/screenHeader";
 import { Button } from "@/components/button";
+import { DateField } from "@/components/dateField";
 import { styles } from "@/components/styles";
-import DateTimePicker from "@react-native-community/datetimepicker";
+import { ContainerStyles } from "@/components/styles/containerStyles";
 import {
   EditUser,
+  getAvatarUrl,
   getUserLoggedInInfo,
   uploadProfilePicture,
 } from "@/lib/databaseHandler";
+import { deISOData } from "@/lib/datas";
+import { aviso } from "@/lib/dialogs";
+import { getUserID } from "@/lib/session";
 import * as ImagePicker from "expo-image-picker";
-import { Link, router } from "expo-router";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Image, Text, TextInput, View } from "react-native";
-import { getUserID } from "../auth/authContext";
-import { Usuarios } from "../interfaces/usuarios";
-import { Platform } from "react-native";
-import { ContainerStyles } from "@/components/styles/containerStyles";
-import { HeaderStyles } from "@/components/styles/headerStyles";
+import { Image, ScrollView, Text, TextInput, View } from "react-native";
+
+const defaultProfilePicture = require("@/assets/images/default_profile_picture.png");
 
 export default function EditarPerfil() {
-  const [open, setOpen] = useState(false);
-  const [dataNasc, setDataNasc] = useState(new Date());
-  const [showPicker, setShowPicker] = useState(false);
-
-  const [data, setData] = useState<Usuarios | null>(null);
-  const [loading, setLoading] = useState(true);
-
+  const [carregado, setCarregado] = useState(false);
   const [newName, setNewName] = useState("");
   const [newUserName, setNewUserName] = useState("");
-  const [profilePicture, setProfilePicture] = useState<File | null>(null);
-  const [image, setImage] = useState<string | null>(null);
+  const [dataNasc, setDataNasc] = useState<Date>(new Date());
+  const [dataAlterada, setDataAlterada] = useState(false);
+  const [fotoAtual, setFotoAtual] = useState<string | null>(null); // url da foto já salva
+  const [novaFotoUri, setNovaFotoUri] = useState<string | null>(null); // foto escolhida agora
 
-  const defaultProfilePicture = require("@/assets/images/default_profile_picture.png");
   useEffect(() => {
-    async function fetchData() {
-      const resultado = await getUserLoggedInInfo();
-
-      if (resultado && !resultado.error) {
-        const usuario = resultado.data as Usuarios;
-        setData(usuario);
-        setNewName(usuario.nome || "");
-        setNewUserName(usuario.username || "");
+    (async () => {
+      const res = await getUserLoggedInInfo();
+      if (res.success) {
+        const u = res.data;
+        setNewName(u.nome ?? "");
+        setNewUserName(u.username ?? "");
+        const nasc = deISOData(u.datanascimento);
+        if (nasc) setDataNasc(nasc);
+        setFotoAtual(getAvatarUrl(u.fotoperfil));
       }
-      setLoading(false);
-    }
-
-    fetchData();
+      setCarregado(true);
+    })();
   }, []);
-  const pickImage = async () => {
-    const permissionResult =
-      await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-    if (!permissionResult.granted) {
-      alert("Permission to access the media library is required.");
+  async function escolherImagem() {
+    const permissao = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permissao.granted) {
+      aviso("Precisamos de permissão para acessar suas fotos.");
       return;
     }
-
-    let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images", "videos"],
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
       allowsEditing: true,
-      aspect: [4, 3],
-      quality: 1,
+      aspect: [1, 1],
+      quality: 0.7,
     });
-    if (!result.canceled) {
-      setImage(result.assets[0].uri);
+    if (!result.canceled) setNovaFotoUri(result.assets[0].uri);
+  }
+
+  async function salvar() {
+    if (!newName.trim() || !newUserName.trim()) {
+      return aviso("Nome e nome de usuário não podem ficar vazios.");
     }
-  };
+    try {
+      const userID = await getUserID();
+
+      let fotoperfil: string | null = null;
+      if (novaFotoUri) {
+        fotoperfil = await uploadProfilePicture(userID, novaFotoUri);
+        if (!fotoperfil) return aviso("Erro ao enviar a foto. Perfil não foi salvo.");
+      }
+
+      const res = await EditUser(userID, {
+        nome: newName,
+        username: newUserName,
+        fotoperfil,
+        dataNasc: dataAlterada ? dataNasc : null,
+      });
+      if (!res.success) {
+        const duplicado = (res.error as any)?.code === "23505";
+        return aviso(duplicado ? "Esse nome de usuário já está em uso." : "Erro ao salvar o perfil.");
+      }
+      router.replace("/(tabs)/perfil");
+    } catch (e) {
+      console.log("Erro no updateProfile:", e);
+      aviso("Erro inesperado ao salvar o perfil.");
+    }
+  }
+
+  if (!carregado) return null;
+
+  const imagem = novaFotoUri ?? fotoAtual;
 
   return (
-    <View style={ContainerStyles.centerContainer}>
-      <View style={styles.login}>
-        <View style={HeaderStyles.header}>
-          <Link
-            style={{ fontWeight: "500", fontSize: 20 }}
-            href={"/(tabs)/perfil"}
-          >
-            ← Voltar
-          </Link>
-          <Text>{"\n"}</Text>
-        </View>
-        <Text>Nome</Text>
-        <TextInput
-          style={styles.input}
-          value={newName}
-          onChangeText={setNewName}
-        ></TextInput>
-        <Text>{"\n"}</Text>
-        <Text>Nome de Usuario</Text>
-        <TextInput
-          style={styles.input}
-          value={newUserName}
-          onChangeText={setNewUserName}
-        ></TextInput>
-        <Text>{"\n"}</Text>
-        <Text>Foto de perfil</Text>
-        <Image
-          source={image ? { uri: image } : defaultProfilePicture}
-          style={{ width: 100, height: 100, borderRadius: 50 }}
-        />
-        <Button
-          text="Altere sua foto de perfil aqui"
-          onClick={() => pickImage()}
-        />
-                  <Text>{"\n"}</Text>
+    <View style={{ flex: 1, backgroundColor: Colors.light }}>
+      <ScreenHeader titulo="Editar perfil" voltarPara="/(tabs)/perfil" />
+      <ScrollView contentContainerStyle={ContainerStyles.telaConteudo} keyboardShouldPersistTaps="handled">
+        <View style={ContainerStyles.formContainer}>
+          <Image
+            source={imagem ? { uri: imagem } : defaultProfilePicture}
+            style={{ width: 110, height: 110, borderRadius: 55, borderWidth: 3, borderColor: Colors.cream }}
+          />
+          <View style={styles.espaco} />
+          <Button text="Alterar foto de perfil" onClick={escolherImagem} />
+          <Text>Nome</Text>
+          <TextInput style={styles.input} value={newName} onChangeText={setNewName} />
+          <View style={styles.espaco} />
+          <Text>Nome de usuário</Text>
+          <TextInput
+            style={styles.input}
+            value={newUserName}
+            onChangeText={setNewUserName}
+            autoCapitalize="none"
+          />
+          <View style={styles.espaco} />
           <Text>Data de nascimento</Text>
-          {Platform.OS === "web" ? (
-            <input
-              type="date"
-              onChange={(e) => setDataNasc(new Date(e.target.value))}
-              style={{
-                height: 40,
-                width: 200,
-                borderRadius: 10,
-                border: "1px solid #000",
-              }}
-            />
-          ) : (
-            <>
-              <Button
-                text={dataNasc.toLocaleDateString()}
-                onClick={() => setShowPicker(true)}
-              />
-              {showPicker && (
-                <View>
-                  <DateTimePicker
-                    value={dataNasc || new Date()}
-                    mode="date"
-                    display={Platform.OS === "ios" ? "spinner" : "default"}
-                    onDismiss={() => setOpen(false)}
-                  />
-                </View>
-              )}
-            </>
-          )}
-          <Text>{"\n"}</Text>
-        <Button
-          text="Alterar perfil"
-          onClick={() =>
-            updateProfile(newName, newUserName, image || "",dataNasc, data?.id)
-          }
-        />
-      </View>
+          <DateField
+            value={dataNasc}
+            onChange={(d) => {
+              setDataNasc(d);
+              setDataAlterada(true);
+            }}
+            maximumDate={new Date()}
+          />
+          <View style={styles.espaco} />
+          <Button text="Salvar alterações" onClick={salvar} />
+        </View>
+      </ScrollView>
     </View>
   );
-}
-async function updateProfile(
-  nome: string,
-  username: string,
-  localUri: string,
-  dataNasc: Date,
-  userID?: string,
-) {
-  try {
-    userID = await getUserID();
-
-    let filename: string | null = null;
-    if (localUri) {
-      filename = await uploadProfilePicture(userID, localUri);
-      if (!filename) {
-        alert("Erro ao enviar a foto. Perfil não foi salvo.");
-        return;
-      }
-    }
-
-    const result = await EditUser(userID, nome, username, filename || "", dataNasc);
-    if (!result.success) {
-      alert("Erro ao salvar perfil: " + JSON.stringify(result.error));
-      return;
-    }
-
-    router.replace("/(tabs)/perfil");
-  } catch (e) {
-    console.error("Erro no updateProfile:", e);
-    alert("Erro inesperado: " + e);
-  }
 }

@@ -1,129 +1,81 @@
+import { Colors } from "@/components/colors";
 import { GrupoCard } from "@/components/grupoCard";
 import { SaidaCard } from "@/components/saidaCard";
+import { ScreenHeader } from "@/components/screenHeader";
 import { styles } from "@/components/styles";
-import {
-  getEventsOfGroup,
-  getGroup,
-  getGroupsLocalUserIsMemberInfo,
-  getGroupsWithInterests,
-  getInterestsOfUser,
-} from "@/lib/databaseHandler";
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { checkIfLogged, getUserID } from "../auth/authContext";
+import { ContainerStyles } from "@/components/styles/containerStyles";
+import { getRecommendedGroups, getUpcomingEventsOfUser } from "@/lib/databaseHandler";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { Evento } from "../interfaces/evento";
 import { Grupo } from "../interfaces/grupo";
-import { ContainerStyles } from "@/components/styles/containerStyles";
-import { Colors } from "@/components/colors";
-import { Button } from "@/components/button";
 
 export default function TelaInicial() {
-  const router = useRouter();
-  const [eventos, setEventos] = useState<any[]>([]);
+  const [eventos, setEventos] = useState<Evento[]>([]);
   const [gruposRecomendados, setGruposRecomendados] = useState<Grupo[]>([]);
+  const [carregando, setCarregando] = useState(true);
 
-  useEffect(() => {
-    async function checkLogin() {
-      const check = await checkIfLogged();
-      if (check == false) {
-        router.replace("/auth/login");
-      }
-    }
-    checkLogin();
+  const carregar = useCallback(async () => {
+    const [evs, grs] = await Promise.all([getUpcomingEventsOfUser(), getRecommendedGroups()]);
+    setEventos(evs);
+    setGruposRecomendados(grs);
+    setCarregando(false);
   }, []);
 
-  useEffect(() => {
-    async function fetchEventos() {
-      const groupsLocalUser = await getGroupsLocalUserIsMemberInfo();
-      var eventosTemp: Evento[] = [];
-      for (let index = 0; index < groupsLocalUser.length; index++) {
-        const res = await getEventsOfGroup(groupsLocalUser[index].id);
-        if (Array.isArray(res.data) && res.data?.length != 0) {
-          const eventosGrupo = res.data.map((evento: Evento) => ({
-            ...evento,
-            grupo: groupsLocalUser[index],
-          }));
-          eventosTemp.push(...eventosGrupo);
-        }
-      }
 
-      const agora = new Date().getTime();
-      const eventosFuturos = eventosTemp.filter(
-        (evento) =>
-          evento.datahora && new Date(evento.datahora).getTime() >= agora
-      );
-
-      setEventos(eventosFuturos);
-    }
-
-    async function fetchGruposRecomendados() {
-      const USER_ID = await getUserID();
-      const interests = await getInterestsOfUser(USER_ID);
-      const groups = await getGroupsWithInterests(interests);
-      var grupos: Grupo[] = [];
-      var vistos = new Set<string | number>();
-      for (const listas of groups) {
-        for (const item of listas) {
-          if (!item) continue;
-          const grupo = await getGroup(item["grupoid"]);
-          if (grupo.data && !vistos.has(grupo.data.id)) {
-            vistos.add(grupo.data.id);
-            grupos.push(grupo.data as Grupo);
-          }
-        }
-      }
-      setGruposRecomendados(grupos);
-    }
-
-    fetchEventos();
-    fetchGruposRecomendados();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      carregar();
+    }, [carregar]),
+  );
 
   return (
-    <ScrollView style={{ backgroundColor: Colors.light }}>
-      <SafeAreaView style={{ padding: 10 }}>
-        <Text style={styles.subtitle}>Próximas saídas</Text>
-        <Text>{"\n"}</Text>
-        <ScrollView horizontal style={ContainerStyles.sidewaysContainer}>
-          {eventos.length === 0 ? (
-            <Text>Nenhum evento marcado ainda.</Text>
-          ) : (
-            eventos.map((evento, index) => (
+    <View style={{ flex: 1, backgroundColor: Colors.light }}>
+      <ScreenHeader logo titulo="SaidApp" subtitulo="Marque saídas e conheça gente nova" />
+      <ScrollView contentContainerStyle={{ paddingVertical: 16, paddingBottom: 40 }}>
+        <Text style={[styles.secao, { paddingHorizontal: 16 }]}>Próximas saídas</Text>
+        <View style={{ height: 8 }} />
+        {carregando ? (
+          <ActivityIndicator />
+        ) : eventos.length === 0 ? (
+          <Text style={{ paddingHorizontal: 16 }}>Nenhum evento marcado ainda.</Text>
+        ) : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={true} contentContainerStyle={{ paddingHorizontal: 6, paddingVertical: 6 }}>
+            {eventos.map((evento) => (
               <SaidaCard
-                key={evento.id ?? `${evento.datahora}-${index}`}
+                key={evento.id}
+                id={evento.id}
                 titulo={evento.descricao}
-                local={evento.local?.nome || ""}
-                data={evento.datahora || ""}
-                grupo={evento.grupo.nome}
+                local={evento.local ?? ""}
+                data={evento.datahora}
+                grupo={evento.grupo?.nome ?? ""}
+                usuarioCriadorID={evento.usuariocriadorid}
               />
-            ))
-          )}
-        </ScrollView>
-        <Text>{"\n"}</Text>
-        <Text style={styles.subtitle}>
-          Recomendações de grupos para participar
-        </Text>
-        <Text>{"\n"}</Text>
+            ))}
+          </ScrollView>
+        )}
+        <View style={{ height: 20 }} />
+        <Text style={[styles.secao, { paddingHorizontal: 16 }]}>Grupos para você</Text>
+        <View style={{ height: 8 }} />
         <View style={ContainerStyles.groupIndexContainer}>
-          {gruposRecomendados.length === 0 ? (
-            <Text>Nenhuma recomendação disponível ainda.</Text>
+          {carregando ? null : gruposRecomendados.length === 0 ? (
+            <Text>Nenhuma recomendação disponível ainda. Adicione interesses ao seu perfil!</Text>
           ) : (
             gruposRecomendados.map((grupo) => (
-              <View key={grupo.id}>
+              <View key={grupo.id} style={{ marginBottom: 16 }}>
                 <GrupoCard
                   nome={grupo.nome}
                   id={grupo.id}
                   descricao={grupo.descricao}
                   usuarioCriadorID={grupo.usuariocriadorid}
+                  onChange={carregar}
                 />
-                <Text>{"\n"}</Text>
               </View>
             ))
           )}
         </View>
-      </SafeAreaView>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }

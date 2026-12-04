@@ -1,68 +1,53 @@
+import { Colors } from "@/components/colors";
+import { ScreenHeader } from "@/components/screenHeader";
 import { GrupoCard } from "@/components/grupoCard";
 import { styles } from "@/components/styles";
-import {
-  getGroup,
-  getGroupsWithInterests,
-  getInterestsOfUser,
-} from "@/lib/databaseHandler";
-import { Link } from "expo-router";
-import { useEffect, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { getUserID } from "../auth/authContext";
+import { getRecommendedGroups } from "@/lib/databaseHandler";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { Grupo } from "../interfaces/grupo";
-import { ContainerStyles } from "@/components/styles/containerStyles";
-import { HeaderStyles } from "@/components/styles/headerStyles";
 
 export default function GrupoSimilares() {
   const [grupos, setGrupos] = useState<Grupo[]>([]);
-  useEffect(() => {
-    async function fetchData() {
-      const USER_ID = await getUserID();
-      const interests = await getInterestsOfUser(USER_ID);
-      const groups = await getGroupsWithInterests(interests);
-      var grupos: Grupo[] = [];
-      var vistos = new Set<string | number>();
-      for (const listas of groups) {
-        for (const item of listas) {
-          if (!item) continue;
-          const grupo = await getGroup(item["grupoid"]);
-          if (grupo.data && !vistos.has(grupo.data.id)) {
-            vistos.add(grupo.data.id);
-            grupos.push(grupo.data as Grupo);
-          }
-        }
-      }
+  const [loading, setLoading] = useState(true);
 
-      setGrupos(grupos);
-    }
-    fetchData();
+  const carregar = useCallback(async () => {
+    setGrupos(await getRecommendedGroups());
+    setLoading(false);
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      carregar();
+    }, [carregar]),
+  );
+
   return (
-    <SafeAreaView style={ContainerStyles.centerContainer}>
-      <View style={HeaderStyles.header}>
-        <Link
-          style={{ fontWeight: "500", fontSize: 20 }}
-          href={"/(tabs)/grupos"}
-        >
-          ← Voltar
-        </Link>
-        <Text>{"\n"}</Text>
-      </View>
-      <ScrollView>
-        {grupos.map((grupo) => (
-          <View key={grupo.id}>
+    <View style={{ flex: 1, backgroundColor: Colors.light }}>
+      <ScreenHeader
+        titulo="Recomendações"
+        subtitulo="Grupos com interesses parecidos com os seus"
+        voltarPara="/(tabs)/grupos"
+      />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 16 }}>
+        {loading ? (
+          <ActivityIndicator />
+        ) : grupos.length === 0 ? (
+          <Text>Nenhuma recomendação ainda. Adicione interesses ao seu perfil para ver grupos parecidos.</Text>
+        ) : (
+          grupos.map((grupo) => (
             <GrupoCard
               key={grupo.id}
               nome={grupo.nome}
               id={grupo.id}
               descricao={grupo.descricao}
               usuarioCriadorID={grupo.usuariocriadorid}
+              onChange={carregar}
             />
-            <Text>{"\n"}</Text>
-          </View>
-        ))}
+          ))
+        )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

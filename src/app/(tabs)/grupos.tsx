@@ -1,76 +1,55 @@
-import { Button } from "@/components/button";
+import { Colors } from "@/components/colors";
 import { GrupoCard } from "@/components/grupoCard";
-import { styles } from "@/components/styles";
-import { getGroupsLocalUserIsMemberInfo } from "@/lib/databaseHandler";
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Grupo } from "../interfaces/grupo";
-import { checkIfLogged } from "../auth/authContext";
 import { HeaderButton } from "@/components/headerButton";
-import { ContainerStyles } from "@/components/styles/containerStyles";
-import { HeaderStyles } from "@/components/styles/headerStyles";
+import { ScreenHeader } from "@/components/screenHeader";
+import { getGroupsLocalUserIsMemberInfo } from "@/lib/databaseHandler";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { Grupo } from "../interfaces/grupo";
+import { Sombras } from "@/components/shadows";
 
 export default function Grupos() {
-  const [data, setData] = useState<Grupo[] | null>(null);
+  const [data, setData] = useState<Grupo[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function checkLogin() {
-      const check = await checkIfLogged();
-      if (check == false) {
-        router.replace("/auth/login");
-      }
-    }
-    checkLogin();
+  const carregar = useCallback(async () => {
+    setData(await getGroupsLocalUserIsMemberInfo());
+    setLoading(false);
   }, []);
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const resultado = await getGroupsLocalUserIsMemberInfo();
-        setData(resultado);
-      } catch (error) {
-        console.log("erro: " + error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchData();
-  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      carregar();
+    }, [carregar]),
+  );
+
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <View style={[ContainerStyles.centerContainer, { flex: 1 }]}>
-        <Text style={styles.title}>Grupos</Text>
-        <View>
-          <View style={HeaderStyles.fixedHeader}>
-            <HeaderButton
-              text="Criar grupo"
-              onClick={() => router.replace("/grupo/criar")}
-            />
-            <HeaderButton
-              text="Recomendações de grupos"
-              onClick={() => router.replace("/grupo/gruposSimilares")}
-            />
-          </View>
+    <View style={{ flex: 1, backgroundColor: Colors.light }}>
+      <ScreenHeader titulo="Grupos" subtitulo="Os grupos em que você participa" />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+        <View style={[Sombras.media, { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 16 }]}>
+          <HeaderButton variant="primario" icon="add" text="Criar grupo" onClick={() => router.push("/grupo/criar")} />
+          <HeaderButton icon="sparkles-outline" text="Recomendações" onClick={() => router.push("/grupo/gruposSimilares")} />
         </View>
-        <Text>{"\n"}</Text>
-        <Text style={styles.subtitle}>Grupos que você participa</Text>
-        <Text>{"\n"}</Text>
-        <ScrollView style={{ width: "100%" }} contentContainerStyle={{ paddingBottom: 20 }}>
-          {data?.map((grupo) => (
-            <View key={grupo.id}>
+        {loading ? (
+          <ActivityIndicator />
+        ) : data.length === 0 ? (
+          <Text style={{ textAlign: "center" }}>Você ainda não participa de nenhum grupo.</Text>
+        ) : (
+          data.map((grupo) => (
+            <View key={grupo.id} style={{ marginBottom: 16 }}>
               <GrupoCard
                 id={grupo.id}
                 nome={grupo.nome}
                 descricao={grupo.descricao}
                 usuarioCriadorID={grupo.usuariocriadorid}
+                onChange={carregar}
               />
-              <Text>{"\n"}</Text>
             </View>
-          ))}
-        </ScrollView>
-      </View>
-    </SafeAreaView>
+          ))
+        )}
+      </ScrollView>
+    </View>
   );
 }

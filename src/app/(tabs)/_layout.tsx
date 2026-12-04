@@ -1,93 +1,53 @@
 import { Colors } from "@/components/colors";
-import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold, useFonts } from "@expo-google-fonts/quicksand";
+import { Sombras } from "@/components/shadows";
+import { checkIfLogged } from "@/lib/session";
+import { supabase } from "@/lib/supabaseClient";
 import { Ionicons } from "@expo/vector-icons";
-import { Tabs } from "expo-router";
+import { Tabs, router } from "expo-router";
+import { useEffect } from "react";
+
+type IconeProps = { focused: boolean; size: number; color: string };
+
+function icone(ativo: string, inativo: string) {
+  return ({ focused, size, color }: IconeProps) => (
+    <Ionicons name={(focused ? ativo : inativo) as any} size={size} color={color} />
+  );
+}
+
 export default function TabsLayout() {
-  const [fontsLoaded] = useFonts({
-    Quicksand_400Regular,
-    Quicksand_600SemiBold,
-    Quicksand_700Bold,
-  });
-  
-  if (!fontsLoaded) return null;
-  
+  useEffect(() => {
+    let ativo = true;
+    checkIfLogged().then((logado) => {
+      if (ativo && !logado) router.replace("/auth/login");
+    });
+    const { data } = supabase.auth.onAuthStateChange((_evento, sessao) => {
+      if (!sessao) router.replace("/auth/login");
+    });
+    return () => {
+      ativo = false;
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarActiveTintColor: Colors.darkTeal,
+        tabBarInactiveTintColor: Colors.cinza,
+        tabBarLabelStyle: { fontFamily: "Quicksand_600SemiBold", fontSize: 11 },
+        tabBarStyle: {
+          backgroundColor: Colors.branco,
+          borderTopWidth: 0,
+          ...Sombras.media,
+        },
       }}
-      
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Inicial",
-          animation: "shift",
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "home" : "home-outline"}
-              size={size}
-              color={Colors.darkTeal}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="grupos"
-        options={{
-          title: "Grupos",
-          animation: "shift",
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "people" : "people-outline"}
-              size={size}
-              color={Colors.darkTeal}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="eventos"
-        options={{
-          title: "Eventos",
-          animation: "shift",
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "calendar" : "calendar-outline"}
-              size={size}
-              color={Colors.darkTeal}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="amizades"
-        options={{
-          title: "Amizades",
-          animation: "shift",
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "heart" : "heart-outline"}
-              size={size}
-              color={Colors.darkTeal}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="perfil"
-        options={{
-          title: "Perfil",
-          animation: "shift",
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "person" : "person-outline"}
-              size={size}
-              color={Colors.darkTeal}
-            />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: "Inicial", tabBarIcon: icone("home", "home-outline") }} />
+      <Tabs.Screen name="grupos" options={{ title: "Grupos", tabBarIcon: icone("people", "people-outline") }} />
+      <Tabs.Screen name="eventos" options={{ title: "Eventos", tabBarIcon: icone("calendar", "calendar-outline") }} />
+      <Tabs.Screen name="amizades" options={{ title: "Amizades", tabBarIcon: icone("heart", "heart-outline") }} />
+      <Tabs.Screen name="perfil" options={{ title: "Perfil", tabBarIcon: icone("person", "person-outline") }} />
     </Tabs>
   );
 }

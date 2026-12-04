@@ -1,9 +1,11 @@
-import { getUserID } from "@/app/auth/authContext";
+import { MESES_ABREV, formatarHora } from "@/lib/datas";
+import { getUserID } from "@/lib/session";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Button } from "./button";
 import { Colors } from "./colors";
+import { Sombras } from "./shadows";
 
 type SaidaCardProps = {
   id?: number;
@@ -15,64 +17,42 @@ type SaidaCardProps = {
   imagemPath?: string;
 };
 
-function formatarData(dataISO: string) {
-  if (!dataISO) return "";
-  const data = new Date(dataISO);
-  return data.toLocaleString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function monthNumberToShortString(dataISO: string) {
-  const months = [
-    "JAN", "FER", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEC"
-  ]
-  if (!dataISO) return "";
-  const data = new Date(dataISO);
-  return months[data.getMonth()]
-
-}
-
 export function SaidaCard(props: SaidaCardProps) {
   const [userID, setUserID] = useState("");
 
   useEffect(() => {
-    async function fetchUser() {
-      const id = await getUserID();
-      setUserID(id);
-    }
-    fetchUser();
+    getUserID().then(setUserID);
   }, []);
 
   const dataEvento = new Date(props.data);
-  const literalmenteAgora = new Date();
-  if (dataEvento < literalmenteAgora) {
+  if (isNaN(dataEvento.getTime()) || dataEvento < new Date()) {
     return null;
   }
 
-  const ehCriador =
-    userID && props.usuarioCriadorID && userID === props.usuarioCriadorID;
+  const titulo = props.titulo ?? "";
+  const ehCriador = !!userID && !!props.usuarioCriadorID && userID === props.usuarioCriadorID;
 
   return (
     <View style={styles.container}>
       <View style={styles.topPart}>
         <View style={styles.dateBox}>
-          <Text style={{ flexShrink: 1, fontSize: 24, fontWeight: "bold" }}>{formatarData(props.data || "").slice(0, 2)}</Text>
-          <Text style={{ flexShrink: 1 }}>{monthNumberToShortString(props.data || "")}</Text>
-          <Text style={{ flexShrink: 1 }}>{formatarData(props.data || "").slice(6, 10)}</Text>
+          <Text style={{ fontSize: 24, fontWeight: "bold" }}>
+            {String(dataEvento.getDate()).padStart(2, "0")}
+          </Text>
+          <Text>{MESES_ABREV[dataEvento.getMonth()]}</Text>
+          <Text>{dataEvento.getFullYear()}</Text>
+          <Text>{formatarHora(dataEvento)}</Text>
         </View>
-        <View style={{ justifyContent: "center", alignContent: "center", minHeight: "auto", width: "100%" }}>
-          <Text style={styles.title}>{props.titulo.length > 33 ? props.titulo.slice(0, 32) + "..." : props.titulo}</Text>
+        <View style={{ flex: 1, justifyContent: "center" }}>
+          <Text style={styles.title}>
+            {titulo.length > 33 ? titulo.slice(0, 32) + "..." : titulo}
+          </Text>
         </View>
       </View>
-      {props.local.length != 0 ? <Text style={{ flexShrink: 1 }}>{props.local}</Text> : <View></View>}
-      <Text style={{ flexShrink: 1 }}>{props.grupo}</Text>
-      {ehCriador && (
-        <View style={{ alignSelf: "center", justifyContent: "center", flex: 1 }}>
+      {props.local.length > 0 && <Text style={{fontSize: 24}}>{props.local}</Text>}
+      <Text>{props.grupo}</Text>
+      {ehCriador && props.id != null && (
+        <View style={{ alignSelf: "center" }}>
           <Button
             text="Editar evento"
             onClick={() => router.push(`/eventos/editar/${props.id}`)}
@@ -85,37 +65,28 @@ export function SaidaCard(props: SaidaCardProps) {
 
 const styles = StyleSheet.create({
   container: {
-    textAlign: "center",
-    borderColor: Colors.clay,
-    gap: 20,
-    borderWidth: 1,
+    backgroundColor: Colors.branco,
+    gap: 12,
     padding: 20,
-    borderRadius: 10,
+    borderRadius: 16,
     margin: 10,
     width: 300,
-
-    maxHeight: "auto"
+    ...Sombras.leve,
   },
   topPart: {
     flexDirection: "row",
-    gap: 5,
+    gap: 10,
   },
   title: {
-    width: "70%",
-    flexGrow: 1,
     fontFamily: "Quicksand_700Bold",
     textAlign: "left",
     fontSize: 24,
-    fontWeight: "bold",
   },
   dateBox: {
     backgroundColor: Colors.cream,
     padding: 10,
     alignItems: "center",
     borderRadius: 15,
-    width: "30%",
-    height: "auto",
-    maxHeight: 80,
-    overflow: "hidden"
-  }
+    minWidth: 80,
+  },
 });

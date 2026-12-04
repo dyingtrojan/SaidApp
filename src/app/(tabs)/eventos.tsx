@@ -1,96 +1,56 @@
-import { Button } from "@/components/button";
-import { SaidaCard } from "@/components/saidaCard";
-import { styles } from "@/components/styles";
-import {
-  getEventsOfGroup,
-  getGroupsLocalUserIsMemberInfo,
-  getLocal,
-} from "@/lib/databaseHandler";
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Evento } from "../interfaces/evento";
-import { Grupo } from "../interfaces/grupo";
-import { checkIfLogged } from "../auth/authContext";
-import { ContainerStyles } from "@/components/styles/containerStyles";
+import { Colors } from "@/components/colors";
 import { HeaderButton } from "@/components/headerButton";
+import { SaidaCard } from "@/components/saidaCard";
+import { ScreenHeader } from "@/components/screenHeader";
+import { getUpcomingEventsOfUser } from "@/lib/databaseHandler";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { Evento } from "../interfaces/evento";
 
 export default function Eventos() {
-  const [eventos, setEventos] = useState<Evento[] | []>([]);
+  const [eventos, setEventos] = useState<Evento[]>([]);
   const [loading, setLoading] = useState(true);
-  const [grupos, setGrupos] = useState<Grupo[] | []>([]);
-  useEffect(() => {
-    async function checkLogin() {
-      const check = await checkIfLogged();
-      if (check == false) {
-        router.replace("/auth/login");
-      }
-    }
-    checkLogin();
-  }, []);
-  useEffect(() => {
-    async function fetchData() {
-      const groupsLocalUser = await getGroupsLocalUserIsMemberInfo();
-      var eventosTemp: any[] = [];
-      for (let index = 0; index < groupsLocalUser.length; index++) {
-        const res = await getEventsOfGroup(groupsLocalUser[index].id);
-        if (Array.isArray(res.data) && res.data?.length != 0) {
-          const eventosGrupo = await Promise.all(
-            res.data.map(async (evento: Evento) => {
-              let local = null;
-              if (evento.localid) {
-                const resLocal = await getLocal(evento.localid);
-                local = resLocal.data.nome;
-              }
-              return { ...evento, grupo: groupsLocalUser[index], local };
-            }),
-          );
-          eventosTemp.push(...eventosGrupo);
-        }
-      }
-      const agora = new Date();
-      const eventosFuturos = eventosTemp.filter(
-        (evento) => evento.datahora && new Date(evento.datahora) >= agora,
-      );
-      setEventos(eventosFuturos as any);
-      setLoading(false);
-    }
-    fetchData();
-  }, [setEventos]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+      getUpcomingEventsOfUser().then((lista) => {
+        if (!ativo) return;
+        setEventos(lista);
+        setLoading(false);
+      });
+      return () => {
+        ativo = false;
+      };
+    }, []),
+  );
 
   return (
-    <SafeAreaView style={ContainerStyles.normalContainer}>
-      <View style={ContainerStyles.centerContainer}>
-        <HeaderButton
-          text="Criar evento"
-          onClick={() => router.push("/eventos/criar")}
-        />
-        <ScrollView style={style.gap} contentContainerStyle={{ alignItems: "center", gap: 10 }}>
-          {eventos?.map((evento: any) => (
-            <View key={evento.id}>
-              <SaidaCard
-                titulo={evento.descricao}
-                local={evento.local || "Local não definido"}
-                data={evento.datahora || ""}
-                grupo={evento.grupo.nome}
-                usuarioCriadorID={evento.usuariocriadorid}
-                key={evento.id}
-                id={evento.id}
-              />
-            </View>
-          ))}
-        </ScrollView>
-      </View>
-    </SafeAreaView>
+    <View style={{ flex: 1, backgroundColor: Colors.light }}>
+      <ScreenHeader titulo="Eventos" subtitulo="As próximas saídas dos seus grupos" />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, alignItems: "center", gap: 10 }}>
+        <View style={{ alignSelf: "flex-start" }}>
+          <HeaderButton variant="primario" icon="add" text="Criar evento" onClick={() => router.push("/eventos/criar")} />
+        </View>
+        {loading ? (
+          <ActivityIndicator />
+        ) : eventos.length === 0 ? (
+          <Text>Nenhum evento marcado ainda.</Text>
+        ) : (
+          eventos.map((evento) => (
+            <SaidaCard
+              key={evento.id}
+              id={evento.id}
+              titulo={evento.descricao}
+              local={evento.local ?? "Local não definido"}
+              data={evento.datahora}
+              grupo={evento.grupo?.nome ?? ""}
+              usuarioCriadorID={evento.usuariocriadorid}
+            />
+          ))
+        )}
+      </ScrollView>
+    </View>
   );
 }
-
-const style = StyleSheet.create({
-  gap: {
-    flex: 1,
-    flexDirection: "column",
-    width: "100%",
-    overflow: "scroll",
-  }
-})
